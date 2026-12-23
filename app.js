@@ -1,0 +1,676 @@
+// Подключение Telegram Mini App
+const tg = window.Telegram.WebApp;
+
+tg.ready();
+tg.expand();
+
+// Данные авторизации Telegram
+const telegramInitData = tg.initData;
+
+console.log("Telegram запущен:", tg.initDataUnsafe?.user);
+console.log("Данные авторизации получены:", Boolean(telegramInitData));
+// Проверка пользователя через Supabase
+async function authenticateTelegram() {
+    if (!telegramInitData) {
+        console.error("Приложение открыто не через Telegram");
+        return;
+    }
+
+    try {
+        const response = await fetch(
+            "https://uhuhdjgddgjfwedyhdbu.supabase.co/functions/v1/telegram-auth",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "apikey": "sb_publishable_wGVjWsQkMkIcv78_dKMqNg_ysP1t35t"
+                },
+                body: JSON.stringify({
+                    initData: telegramInitData
+                })
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+            console.error("Ошибка авторизации:", result);
+            return;
+        }
+
+        console.log("Пользователь авторизован:", result.user);
+        window.currentTelegramUser = result.user;
+
+    } catch (error) {
+        console.error("Ошибка соединения с Supabase:", error);
+    }
+}
+
+authenticateTelegram();
+const relationshipStart = new Date(2026, 10, 26);
+
+function updateCounter() {
+    const today = new Date();
+
+    const start = Date.UTC(
+        relationshipStart.getFullYear(),
+        relationshipStart.getMonth(),
+        relationshipStart.getDate()
+    );
+
+    const current = Date.UTC(
+        today.getFullYear(),
+        today.getMonth(),
+        today.getDate()
+    );
+
+    const daysTogether = Math.floor(
+        (current - start) / 86400000
+    ) + 1;
+
+    const counter = document.getElementById("days");
+    const description = document.querySelector(".counter-bottom");
+
+    if (daysTogether < 1) {
+        counter.textContent = "♡";
+        description.textContent = "Наша история скоро начнётся";
+        return;
+    }
+
+    counter.textContent = daysTogether;
+
+    let word = "дней";
+
+    if (daysTogether % 10 === 1 && daysTogether % 100 !== 11) {
+        word = "день";
+    } else if (
+        [2, 3, 4].includes(daysTogether % 10) &&
+        ![12, 13, 14].includes(daysTogether % 100)
+    ) {
+        word = "дня";
+    }
+
+    description.textContent = `${word} счастья ♡`;
+}
+
+updateCounter();
+
+function openDays() {
+    document.querySelector(".welcome").style.display = "none";
+    document.querySelector(".menu").style.display = "none";
+    document.querySelector("footer").style.display = "none";
+
+    document.getElementById("daysSection").style.display = "block";
+}
+
+function closeDays() {
+    document.querySelector(".welcome").style.display = "block";
+    document.querySelector(".menu").style.display = "block";
+    document.querySelector("footer").style.display = "block";
+
+    document.getElementById("daysSection").style.display = "none";
+}
+
+
+
+// OUR STORY — СОХРАНЕНИЕ ВОСПОМИНАНИЙ
+
+let memories = [];
+let selectedPhotos = [];
+let database;
+
+// Открываем локальную базу данных
+function openDatabase() {
+    return new Promise((resolve, reject) => {
+        const request = indexedDB.open("OurStoryDatabase", 1);
+
+        request.onupgradeneeded = function(event) {
+            const db = event.target.result;
+
+            if (!db.objectStoreNames.contains("memories")) {
+                db.createObjectStore("memories", {
+                    keyPath: "id"
+                });
+            }
+        };
+
+        request.onsuccess = function(event) {
+            database = event.target.result;
+            resolve(database);
+        };
+
+        request.onerror = function() {
+            reject(request.error);
+        };
+    });
+}
+
+// Загружаем все воспоминания
+function loadMemories() {
+    return new Promise((resolve, reject) => {
+        const transaction = database.transaction(
+            "memories",
+            "readonly"
+        );
+
+        const store = transaction.objectStore("memories");
+        const request = store.getAll();
+
+        request.onsuccess = function() {
+            resolve(request.result);
+        };
+
+        request.onerror = function() {
+            reject(request.error);
+        };
+    });
+}
+
+// Сохраняем воспоминание в базе
+function addMemoryToDatabase(memory) {
+    return new Promise((resolve, reject) => {
+        const transaction = database.transaction(
+            "memories",
+            "readwrite"
+        );
+
+        transaction.objectStore("memories").add(memory);
+
+        transaction.oncomplete = () => resolve();
+        transaction.onerror = () => reject(transaction.error);
+    });
+}
+
+// Читаем фотографию
+function readPhoto(file) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(reader.error);
+
+        reader.readAsDataURL(file);
+    });
+}
+
+// Открываем форму
+function openMemoryForm() {
+    const form = document.getElementById("memoryForm");
+
+    form.style.display = "block";
+
+    const today = new Date();
+
+    const localDate = [
+        today.getFullYear(),
+        String(today.getMonth() + 1).padStart(2, "0"),
+        String(today.getDate()).padStart(2, "0")
+    ].join("-");
+
+    const dateInput = document.getElementById("memoryDate");
+
+    dateInput.value = localDate;
+    dateInput.min = "2026-11-26";
+    dateInput.max = localDate;
+
+    form.scrollIntoView({ behavior: "smooth" });
+}
+
+// Закрываем форму
+function closeMemoryForm() {
+    document.getElementById("memoryForm").style.display = "none";
+    document.getElementById("memoryPhotos").value = "";
+    document.getElementById("memoryText").value = "";
+    document.getElementById("photoPreview").innerHTML = "";
+
+    selectedPhotos = [];
+}
+
+// Выбираем фотографии
+document.getElementById("memoryPhotos").addEventListener(
+    "change",
+    async function() {
+        const files = Array.from(this.files);
+
+        if (files.length > 6) {
+            alert("Можно выбрать максимум 6 фотографий ♡");
+            this.value = "";
+            return;
+        }
+
+        if (files.some(file => !file.type.startsWith("image/"))) {
+            alert("Можно добавлять только изображения.");
+            this.value = "";
+            return;
+        }
+
+        if (files.some(file => file.size > 8 * 1024 * 1024)) {
+            alert("Каждая фотография должна быть меньше 8 МБ.");
+            this.value = "";
+            return;
+        }
+
+        const preview = document.getElementById("photoPreview");
+        preview.innerHTML = "";
+        selectedPhotos = [];
+
+        try {
+            selectedPhotos = await Promise.all(
+                files.map(file => readPhoto(file))
+            );
+
+            selectedPhotos.forEach(photo => {
+                const img = document.createElement("img");
+                img.src = photo;
+                img.alt = "Предпросмотр фотографии";
+                preview.appendChild(img);
+            });
+        } catch (error) {
+            alert("Не удалось загрузить фотографии.");
+            selectedPhotos = [];
+        }
+    }
+);
+
+// Сохраняем воспоминание
+async function saveMemory() {
+    const date = document.getElementById("memoryDate").value;
+    const text = document.getElementById("memoryText").value.trim();
+
+    const selectedType = document.querySelector(
+        'input[name="dayType"]:checked'
+    );
+
+    if (!date) {
+        alert("Выбери дату воспоминания ♡");
+        return;
+    }
+
+    if (!selectedType) {
+        alert("Выбери тип дня.");
+        return;
+    }
+
+    if (!text && selectedPhotos.length === 0) {
+        alert("Добавь фотографию или напиши пару слов!");
+        return;
+    }
+
+    const memory = {
+        id: Date.now(),
+        date: date,
+        type: selectedType.value,
+        text: text,
+        photos: [...selectedPhotos]
+    };
+
+    try {
+        await addMemoryToDatabase(memory);
+
+        memories.push(memory);
+        renderMemories();
+        closeMemoryForm();
+
+        alert("Воспоминание сохранено! ♡");
+    } catch (error) {
+        console.error(error);
+        alert("Не удалось сохранить воспоминание. Попробуй ещё раз.");
+    }
+}
+
+// Отображаем воспоминания
+function renderMemories() {
+    const list = document.getElementById("memoriesList");
+    list.innerHTML = "";
+
+    if (memories.length === 0) {
+        list.innerHTML = `
+            <div class="empty-state">
+                <div>🌷</div>
+                <h3>Здесь пока пусто</h3>
+                <p>Самое время сохранить ваше первое воспоминание!</p>
+            </div>
+        `;
+        return;
+    }
+
+    const sortedMemories = [...memories].sort(
+        (a, b) => b.date.localeCompare(a.date)
+    );
+
+    sortedMemories.forEach(memory => {
+        const card = document.createElement("div");
+        card.className = "memory-card";
+
+        const title = document.createElement("h3");
+
+        const formattedDate = new Date(
+            memory.date + "T12:00:00"
+        ).toLocaleDateString("ru-RU");
+
+        title.textContent =
+            (memory.type === "together" ? "💕 Вместе — " : "💌 Не виделись — ") +
+            formattedDate;
+
+        card.appendChild(title);
+
+        if (memory.text) {
+            const paragraph = document.createElement("p");
+            paragraph.textContent = memory.text;
+            card.appendChild(paragraph);
+        }
+
+        memory.photos.forEach(photo => {
+            const img = document.createElement("img");
+            img.src = photo;
+            img.alt = "Наше воспоминание";
+            card.appendChild(img);
+        });
+
+        const actions = document.createElement("div");
+actions.className = "memory-actions";
+
+const editButton = document.createElement("button");
+editButton.className = "edit-memory-button";
+editButton.textContent = "✏️ Изменить";
+
+editButton.addEventListener("click", () => {
+    editMemory(memory.id);
+});
+
+const deleteButton = document.createElement("button");
+deleteButton.className = "delete-memory-button";
+deleteButton.textContent = "🗑️ Удалить";
+
+deleteButton.addEventListener("click", () => {
+    deleteMemory(memory.id);
+});
+
+actions.appendChild(editButton);
+actions.appendChild(deleteButton);
+
+card.appendChild(actions);
+list.appendChild(card);
+    });
+}
+
+// Загружаем сохранённые данные при запуске
+async function initializeMemories() {
+    try {
+        await openDatabase();
+        memories = await loadMemories();
+        renderMemories();
+    } catch (error) {
+        console.error("Ошибка базы данных:", error);
+        alert("Не удалось открыть хранилище воспоминаний.");
+    }
+}
+
+initializeMemories();
+
+async function editMemory(id) {
+    const memory = memories.find(item => item.id === id);
+
+    if (!memory) return;
+
+    const newText = prompt(
+        "Измени описание воспоминания:",
+        memory.text
+    );
+
+    if (newText === null) return;
+
+    memory.text = newText.trim();
+
+    try {
+        const transaction = database.transaction(
+            "memories",
+            "readwrite"
+        );
+
+        transaction.objectStore("memories").put(memory);
+
+        await new Promise((resolve, reject) => {
+            transaction.oncomplete = resolve;
+            transaction.onerror = () => reject(transaction.error);
+        });
+
+        renderMemories();
+        alert("Воспоминание обновлено! ♡");
+
+    } catch (error) {
+        console.error(error);
+        alert("Не удалось изменить воспоминание.");
+    }
+}
+
+async function deleteMemory(id) {
+    const confirmed = confirm(
+        "Ты действительно хочешь удалить это воспоминание? ♡"
+    );
+
+    if (!confirmed) return;
+
+    try {
+        const transaction = database.transaction(
+            "memories",
+            "readwrite"
+        );
+
+        transaction.objectStore("memories").delete(id);
+
+        await new Promise((resolve, reject) => {
+            transaction.oncomplete = resolve;
+            transaction.onerror = () => reject(transaction.error);
+        });
+
+        memories = memories.filter(item => item.id !== id);
+
+        renderMemories();
+
+        alert("Воспоминание удалено.");
+
+    } catch (error) {
+        console.error(error);
+        alert("Не удалось удалить воспоминание.");
+    }
+}
+
+// OUR STORY — КАЛЕНДАРЬ
+
+let calendarDate = new Date();
+let selectedCalendarDate = null;
+
+const relationshipDate = new Date(2026, 10, 26);
+
+function openCalendar() {
+    document.querySelector(".welcome").style.display = "none";
+    document.querySelector(".menu").style.display = "none";
+    document.querySelector("footer").style.display = "none";
+    document.getElementById("daysSection").style.display = "none";
+    document.getElementById("calendarSection").style.display = "block";
+
+    calendarDate = new Date();
+    selectedCalendarDate = null;
+
+    renderCalendar();
+}
+
+function closeCalendar() {
+    document.querySelector(".welcome").style.display = "block";
+    document.querySelector(".menu").style.display = "block";
+    document.querySelector("footer").style.display = "block";
+
+    document.getElementById("calendarSection").style.display = "none";
+}
+
+function changeMonth(direction) {
+    calendarDate.setMonth(calendarDate.getMonth() + direction);
+    selectedCalendarDate = null;
+    renderCalendar();
+}
+
+function getDateKey(year, month, day) {
+    return [
+        year,
+        String(month + 1).padStart(2, "0"),
+        String(day).padStart(2, "0")
+    ].join("-");
+}
+
+function renderCalendar() {
+    const year = calendarDate.getFullYear();
+    const month = calendarDate.getMonth();
+
+    const monthName = calendarDate.toLocaleDateString("ru-RU", {
+        month: "long",
+        year: "numeric"
+    });
+
+    document.getElementById("calendarMonth").textContent =
+        monthName.charAt(0).toUpperCase() + monthName.slice(1);
+
+    const container = document.getElementById("calendarDays");
+    container.innerHTML = "";
+
+    const firstDay = new Date(year, month, 1).getDay();
+    const offset = (firstDay + 6) % 7;
+
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const firstRelationshipDay = new Date(2026, 10, 26);
+
+    const previousButton = document.querySelector(
+        ".calendar-header button:first-child"
+    );
+
+    const nextButton = document.querySelector(
+        ".calendar-header button:last-child"
+    );
+
+    previousButton.disabled =
+        year === 2026 && month === 10;
+
+    nextButton.disabled =
+        year === today.getFullYear() &&
+        month === today.getMonth();
+
+    for (let i = 0; i < offset; i++) {
+        const empty = document.createElement("div");
+        container.appendChild(empty);
+    }
+
+    for (let day = 1; day <= daysInMonth; day++) {
+        const dateKey = getDateKey(year, month, day);
+
+        const date = new Date(year, month, day);
+        date.setHours(0, 0, 0, 0);
+
+        const button = document.createElement("button");
+        button.className = "calendar-day";
+        button.textContent = day;
+
+        const dayMemories = memories.filter(
+            memory => memory.date === dateKey
+        );
+
+        if (dayMemories.length > 0) {
+            const mark = document.createElement("span");
+            mark.className = "day-mark";
+
+            mark.textContent = dayMemories.some(
+                memory => memory.type === "together"
+            ) ? "♥" : "•";
+
+            button.appendChild(mark);
+            button.style.color = "#c45e85";
+        }
+
+        if (selectedCalendarDate === dateKey) {
+            button.classList.add("selected");
+        }
+
+        if (date < firstRelationshipDay || date > today) {
+            button.disabled = true;
+        }
+
+        button.addEventListener("click", () => {
+            selectedCalendarDate = dateKey;
+            renderCalendar();
+            showSelectedDay(dateKey);
+        });
+
+        container.appendChild(button);
+    }
+
+    if (selectedCalendarDate) {
+        showSelectedDay(selectedCalendarDate);
+    }
+}
+
+function showSelectedDay(dateKey) {
+    const container = document.getElementById("selectedDay");
+
+    const dayMemories = memories.filter(
+        memory => memory.date === dateKey
+    );
+
+    container.innerHTML = "";
+
+    const heading = document.createElement("h3");
+    heading.style.color = "#b95e82";
+    heading.style.marginBottom = "15px";
+
+    heading.textContent = new Date(
+        dateKey + "T12:00:00"
+    ).toLocaleDateString("ru-RU", {
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+    });
+
+    container.appendChild(heading);
+
+    if (dayMemories.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "empty-state";
+        empty.innerHTML = `
+            <div>🌷</div>
+            <h3>Пока нет воспоминаний</h3>
+            <p>В этот день ещё нечего вспомнить</p>
+        `;
+
+        container.appendChild(empty);
+        return;
+    }
+
+    dayMemories.forEach(memory => {
+        const card = document.createElement("div");
+        card.className = "selected-memory";
+
+        const title = document.createElement("h3");
+
+        title.textContent =
+            (memory.type === "together" ? "💕 Были вместе" : "💌 Не виделись");
+
+        card.appendChild(title);
+
+        if (memory.text) {
+            const paragraph = document.createElement("p");
+            paragraph.textContent = memory.text;
+            card.appendChild(paragraph);
+        }
+
+        memory.photos.forEach(photo => {
+            const img = document.createElement("img");
+            img.src = photo;
+            img.alt = "Фотография воспоминания";
+            card.appendChild(img);
+        });
+
+        container.appendChild(card);
+    });
+}

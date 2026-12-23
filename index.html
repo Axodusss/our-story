@@ -1,0 +1,196 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#fff0f5">
+    <title>Our Story ♡</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="app">
+
+        <header class="header">
+            <div class="logo">♡ Our Story</div>
+            <div class="header-date">26.11.2026</div>
+        </header>
+
+        <main>
+
+            <section class="welcome">
+                <div class="heart">♡</div>
+                <h1>Наш маленький мир</h1>
+                <p>История, которую мы пишем вместе</p>
+
+                <div class="counter-card">
+                    <span class="counter-label">Мы вместе уже</span>
+                    <div class="counter-number" id="days">28</div>
+                    <span class="counter-bottom">дней счастья ♡</span>
+                </div>
+            </section>
+
+            <section class="menu">
+                <h2>Наше пространство</h2>
+
+                <div class="menu-grid">
+
+                    <div class="menu-card" onclick="openDays()">
+                        <div class="menu-icon">📸</div>
+                        <h3>Наши дни</h3>
+                        <p>Фотографии и моменты</p>
+                    </div>
+
+                    <div class="menu-card" onclick="openCalendar()">
+                         <div class="menu-icon">🗓️</div>
+                            <h3>Календарь</h3>
+                         <p>История по дням</p>
+                    </div>
+
+                    <div class="menu-card">
+                        <div class="menu-icon">💌</div>
+                        <h3>Комплименты</h3>
+                        <p>Самые нежные слова</p>
+                    </div>
+
+                    <div class="menu-card">
+                        <div class="menu-icon">❤️</div>
+                        <h3>Наши чувства</h3>
+                        <p>То, что в сердце</p>
+                    </div>
+
+                </div>
+            </section>
+            <section id="daysSection" class="days-section" style="display: none;">
+
+    <button class="back-button" onclick="closeDays()">
+        ← На главную
+    </button>
+
+    <div class="days-heading">
+        <h2>Наши дни ♡</h2>
+        <p>Каждый день — маленькая часть нашей истории</p>
+    </div>
+
+    <button class="add-memory-button" onclick="openMemoryForm()">
+        ＋ Добавить воспоминание
+    </button>
+
+<div id="memoryForm" class="memory-form" style="display: none;">
+
+    <h3>Новое воспоминание ♡</h3>
+
+    <label for="memoryDate">Дата воспоминания</label>
+    <input type="date" id="memoryDate">
+
+    <label>Как прошёл этот день?</label>
+
+    <div class="day-options">
+        <label class="day-option">
+            <input type="radio" name="dayType" value="together" checked>
+            <span>💕 Были вместе</span>
+        </label>
+
+        <label class="day-option">
+            <input type="radio" name="dayType" value="apart">
+            <span>💌 Не виделись</span>
+        </label>
+    </div>
+
+    <label for="memoryPhotos">Наши фотографии</label>
+    <input
+        type="file"
+        id="memoryPhotos"
+        accept="image/*"
+        multiple
+    >
+
+    <div id="photoPreview" class="photo-preview"></div>
+
+    <label for="memoryText">Расскажи об этом дне</label>
+    <textarea
+        id="memoryText"
+        placeholder="Сегодня произошло что-то особенное..."
+        rows="4"
+    ></textarea>
+
+    <button class="save-memory-button" onclick="saveMemory()">
+        Сохранить воспоминание ♡
+    </button>
+
+    <button class="cancel-memory-button" onclick="closeMemoryForm()">
+        Отмена
+    </button>
+
+</div>
+
+    <div id="memoriesList" class="memories-list">
+        <div class="empty-state">
+            <div>🌷</div>
+            <h3>Здесь пока пусто</h3>
+            <p>Самое время сохранить ваше первое воспоминание!</p>
+        </div>
+    </div>
+
+</section>
+<section id="calendarSection" class="calendar-section" style="display: none;">
+
+    <button class="back-button" onclick="closeCalendar()">
+        ← На главную
+    </button>
+
+    <div class="days-heading">
+        <h2>Наш календарь ♡</h2>
+        <p>Каждый день — часть нашей истории</p>
+    </div>
+
+    <div class="calendar-card">
+
+        <div class="calendar-header">
+            <button onclick="changeMonth(-1)">‹</button>
+            <h3 id="calendarMonth">Декабрь 2026</h3>
+            <button onclick="changeMonth(1)">›</button>
+        </div>
+
+        <div class="calendar-weekdays">
+            <span>Пн</span>
+            <span>Вт</span>
+            <span>Ср</span>
+            <span>Чт</span>
+            <span>Пт</span>
+            <span>Сб</span>
+            <span>Вс</span>
+        </div>
+
+        <div id="calendarDays" class="calendar-days"></div>
+
+        <div class="calendar-legend">
+            <span>❤️ Вместе</span>
+            <span>🌸 Не виделись</span>
+        </div>
+
+    </div>
+
+    <div id="selectedDay" class="selected-day">
+        <div class="empty-state">
+            <div>💗</div>
+            <h3>Выбери день</h3>
+            <p>Здесь появятся ваши воспоминания</p>
+        </div>
+    </div>
+
+</section>
+
+        </main>
+
+        <footer>
+            Сделано с любовью ♡
+        </footer>
+
+    </div>
+
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
