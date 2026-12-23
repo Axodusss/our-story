@@ -12,7 +12,7 @@ console.log("Данные авторизации получены:", Boolean(tel
 // Проверка пользователя через Supabase
 async function authenticateTelegram() {
     if (!telegramInitData) {
-        console.error("Приложение открыто не через Telegram");
+        alert("Ошибка: Telegram не передал данные авторизации");
         return;
     }
 
@@ -34,7 +34,7 @@ async function authenticateTelegram() {
         const result = await response.json();
 
         if (!response.ok || !result.success) {
-            console.error("Ошибка авторизации:", result);
+            alert("Ошибка авторизации: " + JSON.stringify(result));
             return;
         }
 
