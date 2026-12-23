@@ -40,7 +40,11 @@ async function authenticateTelegram() {
 
         console.log("Пользователь авторизован:", result.user);
         window.currentTelegramUser = result.user;
-
+        alert(
+            "Авторизация успешна!\n" +
+            "Имя: " + result.user.first_name + "\n" +
+            "Telegram ID: " + result.user.id
+        );
     } catch (error) {
         console.error("Ошибка соединения с Supabase:", error);
     }
