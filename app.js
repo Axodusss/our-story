@@ -192,7 +192,42 @@ function readPhoto(file) {
         reader.readAsDataURL(file);
     });
 }
+function photoToBase64(dataUrl) {
+    return dataUrl.split(",")[1];
+}
+async function uploadPhoto(memoryId, photoData) {
+    const contentType = photoData.match(/^data:(.*?);base64,/)?.[1];
 
+    if (!contentType) {
+        throw new Error("Не удалось определить формат фотографии");
+    }
+
+    const response = await fetch(
+        "https://uhuhdjgddgjfwedyhdbu.supabase.co/functions/v1/memories-api",
+        {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "apikey": "sb_publishable_wGVjWsQkMkIcv78_dKMqNg_ysP1t35t"
+            },
+            body: JSON.stringify({
+                initData: telegramInitData,
+                action: "photo-upload",
+                memory_id: memoryId,
+                photo: photoToBase64(photoData),
+                content_type: contentType
+            })
+        }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok || !result.photo) {
+        throw new Error(result.error || "Не удалось загрузить фотографию");
+    }
+
+    return result.photo;
+}
 // Открываем форму
 function openMemoryForm() {
     const form = document.getElementById("memoryForm");
@@ -296,25 +331,55 @@ async function saveMemory() {
         return;
     }
 
-    const memory = {
-        id: Date.now(),
-        date: date,
-        type: selectedType.value,
-        text: text,
-        photos: [...selectedPhotos]
-    };
-
     try {
-        await addMemoryToDatabase(memory);
+        const response = await fetch(
+            "https://uhuhdjgddgjfwedyhdbu.supabase.co/functions/v1/memories-api",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "apikey": "sb_publishable_wGVjWsQkMkIcv78_dKMqNg_ysP1t35t"
+                },
+                body: JSON.stringify({
+                    initData: telegramInitData,
+                    action: "create",
+                    memory: {
+                        memory_date: date,
+                        day_type: selectedType.value,
+                        description: text
+                    }
+                })
+            }
+        );
 
-        memories.push(memory);
-        renderMemories();
-        closeMemoryForm();
+        const result = await response.json();
 
-        alert("Воспоминание сохранено! ♡");
+        if (!response.ok || !result.memory) {
+            throw new Error(result.error || "Ошибка создания воспоминания");
+        }
+
+        const memory = {
+    id: result.memory.id,
+    date: result.memory.memory_date,
+    type: result.memory.day_type,
+    text: result.memory.description || "",
+    photos: []
+};
+
+for (const photoData of selectedPhotos) {
+    const uploadedPhoto = await uploadPhoto(memory.id, photoData);
+    memory.photos.push(uploadedPhoto);
+}
+
+memories.push(memory);
+renderMemories();
+closeMemoryForm();
+
+alert("Воспоминание сохранено! ♡");
+
     } catch (error) {
-        console.error(error);
-        alert("Не удалось сохранить воспоминание. Попробуй ещё раз.");
+        console.error("Ошибка сохранения:", error);
+        alert("Не удалось сохранить воспоминание: " + error.message);
     }
 }
 
