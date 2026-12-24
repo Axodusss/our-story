@@ -40,31 +40,7 @@ async function authenticateTelegram() {
 
         console.log("Пользователь авторизован:", result.user);
         window.currentTelegramUser = result.user;
-        const memoriesResponse = await fetch(
-        "https://uhuhdjgddgjfwedyhdbu.supabase.co/functions/v1/memories-api",
-            {
-            method: "POST",
-             headers: {
-                "Content-Type": "application/json",
-                "apikey": 
-        "sb_publishable_wGVjWsQkMkIcv78_dKMqNg_ysP1t35t"
-                },
-                body: JSON.stringify({
-                    initData: telegramInitData,
-                    action: "list"
-                })
-            }
-    );
 
-const memoriesResult = await memoriesResponse.json();
-
-console.log("Проверка memories-api:", memoriesResult);
-
-alert(
-    memoriesResult.memories
-        ? "Облачное подключение работает! Воспоминаний: " + memoriesResult.memories.length
-        : "Ошибка memories-api: " + JSON.stringify(memoriesResult)
-);
     } catch (error) {
         console.error("Ошибка соединения с Supabase:", error);
     }
@@ -386,7 +362,7 @@ function renderMemories() {
 
         memory.photos.forEach(photo => {
             const img = document.createElement("img");
-            img.src = photo;
+            img.src = typeof photo === "string" ? photo : photo.url;
             img.alt = "Наше воспоминание";
             card.appendChild(img);
         });
@@ -419,17 +395,49 @@ list.appendChild(card);
 }
 
 // Загружаем сохранённые данные при запуске
+// Загружаем воспоминания из Supabase
 async function initializeMemories() {
     try {
-        await openDatabase();
-        memories = await loadMemories();
+        const response = await fetch(
+            "https://uhuhdjgddgjfwedyhdbu.supabase.co/functions/v1/memories-api",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "apikey": "sb_publishable_wGVjWsQkMkIcv78_dKMqNg_ysP1t35t"
+                },
+                body: JSON.stringify({
+                    initData: telegramInitData,
+                    action: "list"
+                })
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok || !result.memories) {
+            throw new Error(
+                result.error || "Не удалось загрузить воспоминания"
+            );
+        }
+
+        memories = result.memories.map(memory => ({
+            id: memory.id,
+            date: memory.memory_date,
+            type: memory.day_type,
+            text: memory.description || "",
+            photos: memory.photos || []
+        }));
+
         renderMemories();
+
+        console.log("Облачные воспоминания загружены:", memories);
+
     } catch (error) {
-        console.error("Ошибка базы данных:", error);
-        alert("Не удалось открыть хранилище воспоминаний.");
+        console.error("Ошибка загрузки воспоминаний:", error);
+        alert("Не удалось загрузить воспоминания из облака.");
     }
 }
-
 initializeMemories();
 
 async function editMemory(id) {
