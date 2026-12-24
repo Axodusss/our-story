@@ -40,11 +40,31 @@ async function authenticateTelegram() {
 
         console.log("Пользователь авторизован:", result.user);
         window.currentTelegramUser = result.user;
-        alert(
-            "Авторизация успешна!\n" +
-            "Имя: " + result.user.first_name + "\n" +
-            "Telegram ID: " + result.user.id
-        );
+        const memoriesResponse = await fetch(
+        "https://uhuhdjgddgjfwedyhdbu.supabase.co/functions/v1/memories-api",
+            {
+            method: "POST",
+             headers: {
+                "Content-Type": "application/json",
+                "apikey": 
+        "sb_publishable_wGVjWsQkMkIcv78_dKMqNg_ysP1t35t"
+                },
+                body: JSON.stringify({
+                    initData: telegramInitData,
+                    action: "list"
+                })
+            }
+    );
+
+const memoriesResult = await memoriesResponse.json();
+
+console.log("Проверка memories-api:", memoriesResult);
+
+alert(
+    memoriesResult.memories
+        ? "Облачное подключение работает! Воспоминаний: " + memoriesResult.memories.length
+        : "Ошибка memories-api: " + JSON.stringify(memoriesResult)
+);
     } catch (error) {
         console.error("Ошибка соединения с Supabase:", error);
     }
