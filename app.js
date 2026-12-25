@@ -631,11 +631,22 @@ function renderMemories() {
             card.appendChild(paragraph);
         }
 
-        memory.photos.forEach(photo => {
-            const img = document.createElement("img");
-            img.src = typeof photo === "string" ? photo : photo.url;
-            img.alt = "Наше воспоминание";
-            card.appendChild(img);
+        memory.photos.forEach(media => {
+            const mediaUrl = typeof media === "string" ? media : media.url;
+            if (media.media_type === "video") {
+                const video = document.createElement("video");
+                video.src = mediaUrl;
+                video.controls = true;
+                video.playsInline = true;
+                video.preload = "metadata";
+                video.className = "memory-video";
+                card.appendChild(video);
+            } else {
+                const img = document.createElement("img");
+                img.src = mediaUrl;
+                img.alt = "Наше воспоминание";
+                card.appendChild(img);
+            }
         });
 
         const actions = document.createElement("div");
