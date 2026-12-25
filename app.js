@@ -847,6 +847,7 @@ function closeFeelingViewer() {
     });
 }
 
+
 function renderCompliments() {
     const list = document.getElementById("complimentsList");
     list.innerHTML = "";
@@ -862,56 +863,75 @@ function renderCompliments() {
         return;
     }
 
-    compliments.forEach((compliment, index) => {
+    compliments.forEach((compliment) => {
         const card = document.createElement("div");
-        card.className = "compliment-card closed";
+        card.className = "compliment-card";
 
-        const cover = document.createElement("div");
-        cover.className = "compliment-cover";
-        cover.innerHTML = `
-            <div class="compliment-envelope">💌</div>
-            <h3>Для тебя ♡</h3>
-            <p>Нажми, чтобы открыть</p>
+        card.innerHTML = `
+            <div class="compliment-card-inner">
+                <div class="compliment-card-heart">♡</div>
+                <div class="compliment-card-title">Для тебя</div>
+                <div class="compliment-card-subtitle">Нажми, чтобы открыть</div>
+            </div>
         `;
 
-        const content = document.createElement("div");
-        content.className = "compliment-content";
-
-        const text = document.createElement("p");
-        text.textContent = compliment.content;
-
-        content.appendChild(text);
-        if (String(compliment.created_by) === String(tg.initDataUnsafe?.user?.id)) {
-    const actions = document.createElement("div");
-    actions.className = "compliment-actions";
-
-    const editButton = document.createElement("button");
-    editButton.textContent = "Изменить ✏️";
-    editButton.addEventListener("click", (event) => {
-        event.stopPropagation();
-        editCompliment(compliment);
-    });
-
-    const deleteButton = document.createElement("button");
-    deleteButton.textContent = "Удалить 🗑️";
-    deleteButton.addEventListener("click", (event) => {
-        event.stopPropagation();
-        deleteCompliment(compliment.id);
-    });
-
-    actions.appendChild(editButton);
-    actions.appendChild(deleteButton);
-    content.appendChild(actions);
-}
-        card.appendChild(cover);
-        card.appendChild(content);
-
         card.addEventListener("click", () => {
-            card.classList.toggle("closed");
-            card.classList.toggle("opened");
+            if (card.classList.contains("opening")) return;
+
+            card.classList.add("opening");
+
+            setTimeout(() => {
+                openComplimentViewer(compliment);
+                card.classList.remove("opening");
+            }, 750);
         });
 
         list.appendChild(card);
+    });
+}
+
+function openComplimentViewer(compliment) {
+    const list = document.getElementById("complimentsList");
+    const viewer = document.getElementById("complimentViewer");
+    const text = document.getElementById("complimentViewerText");
+    const actions = document.getElementById("complimentViewerActions");
+
+    text.textContent = compliment.content;
+    actions.innerHTML = "";
+
+    if (String(compliment.created_by) === String(tg.initDataUnsafe?.user?.id)) {
+        const editButton = document.createElement("button");
+        editButton.textContent = "Изменить ✏️";
+        editButton.addEventListener("click", () => {
+            closeComplimentViewer();
+            editCompliment(compliment);
+        });
+
+        const deleteButton = document.createElement("button");
+        deleteButton.textContent = "Удалить 🗑️";
+        deleteButton.addEventListener("click", () => {
+            deleteCompliment(compliment.id);
+        });
+
+        actions.appendChild(editButton);
+        actions.appendChild(deleteButton);
+    }
+
+    list.style.display = "none";
+    viewer.style.display = "block";
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function closeComplimentViewer() {
+    const viewer = document.getElementById("complimentViewer");
+    const list = document.getElementById("complimentsList");
+
+    viewer.style.display = "none";
+    list.style.display = "grid";
+
+    document.querySelectorAll(".compliment-card").forEach(card => {
+        card.classList.remove("opening");
     });
 }
 
