@@ -118,6 +118,8 @@ function closeDays() {
 let memories = [];
 let compliments = [];
 let editingComplimentId = null;
+let feelings = [];
+let editingFeelingId = null;
 let selectedPhotos = [];
 let database;
 
