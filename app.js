@@ -562,17 +562,27 @@ async function deleteMemory(id) {
     if (!confirmed) return;
 
     try {
-        const transaction = database.transaction(
-            "memories",
-            "readwrite"
+        const response = await fetch(
+            "https://uhuhdjgddgjfwedyhdbu.supabase.co/functions/v1/memories-api",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "apikey": "sb_publishable_wGVjWsQkMkIcv78_dKMqNg_ysP1t35t"
+                },
+                body: JSON.stringify({
+                    initData: telegramInitData,
+                    action: "delete",
+                    id: id
+                })
+            }
         );
 
-        transaction.objectStore("memories").delete(id);
+        const result = await response.json();
 
-        await new Promise((resolve, reject) => {
-            transaction.oncomplete = resolve;
-            transaction.onerror = () => reject(transaction.error);
-        });
+        if (!response.ok || !result.success) {
+            throw new Error(result.error || "Ошибка удаления");
+        }
 
         memories = memories.filter(item => item.id !== id);
 
@@ -581,8 +591,8 @@ async function deleteMemory(id) {
         alert("Воспоминание удалено.");
 
     } catch (error) {
-        console.error(error);
-        alert("Не удалось удалить воспоминание.");
+        console.error("Ошибка удаления:", error);
+        alert("Не удалось удалить воспоминание: " + error.message);
     }
 }
 
