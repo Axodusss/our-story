@@ -711,6 +711,47 @@ function renderCompliments() {
     });
 }
 
+async function saveCompliment() {
+    const content = document.getElementById("complimentText").value.trim();
+
+    if (!content) {
+        alert("Напиши что-нибудь тёплое ♡");
+        return;
+    }
+
+    try {
+        const response = await fetch(
+            "https://uhuhdjgddgjfwedyhdbu.supabase.co/functions/v1/memories-api",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "apikey": "sb_publishable_wGVjWsQkMkIcv78_dKMqNg_ysP1t35t"
+                },
+                body: JSON.stringify({
+                    initData: telegramInitData,
+                    action: "compliments-create",
+                    content: content
+                })
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok || !result.compliment) {
+            throw new Error(result.error || "Не удалось сохранить открытку");
+        }
+
+        closeComplimentForm();
+        await loadCompliments();
+        alert("Открытка сохранена! 💗");
+
+    } catch (error) {
+        console.error("Ошибка сохранения открытки:", error);
+        alert("Не удалось сохранить открытку.");
+    }
+}
+
 function changeMonth(direction) {
     calendarDate.setMonth(calendarDate.getMonth() + direction);
     selectedCalendarDate = null;
