@@ -1179,7 +1179,7 @@ function renderCalendar() {
     );
 
     previousButton.disabled =
-        year === 2026 && month === 10;
+        year === 2026 && month === 8;
 
     nextButton.disabled =
         year === today.getFullYear() &&
