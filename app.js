@@ -716,6 +716,37 @@ async function loadCompliments() {
     }
 }
 
+async function loadFeelings() {
+    try {
+        const response = await fetch(
+            "https://uhuhdjgddgjfwedyhdbu.supabase.co/functions/v1/memories-api",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "apikey": "sb_publishable_wGVjWsQkMkIcv78_dKMqNg_ysP1t35t"
+                },
+                body: JSON.stringify({
+                    initData: telegramInitData,
+                    action: "feelings-list"
+                })
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.error || "Не удалось загрузить письма");
+        }
+
+        feelings = result.feelings || [];
+        renderFeelings();
+
+    } catch (error) {
+        console.error("Ошибка загрузки писем:", error);
+    }
+}
+
 function renderCompliments() {
     const list = document.getElementById("complimentsList");
     list.innerHTML = "";
