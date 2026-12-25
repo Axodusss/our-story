@@ -691,3 +691,58 @@ footer {
     font-size: 13px;
     cursor: pointer;
 }
+
+/* Визуальный конверт */
+
+.envelope-visual {
+    position: relative;
+    width: 180px;
+    height: 115px;
+    margin: 15px auto 25px;
+    perspective: 800px;
+}
+
+.envelope-back {
+    position: absolute;
+    inset: 0;
+    background: #eaa9c3;
+    border-radius: 8px;
+}
+
+.envelope-front {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(145deg, #f8c5d8, #e99bb9);
+    clip-path: polygon(0 0, 50% 55%, 100% 0, 100% 100%, 0 100%);
+    border-radius: 8px;
+}
+
+.envelope-flap {
+    position: absolute;
+    inset: 0;
+    background: #f6b6ce;
+    clip-path: polygon(0 0, 100% 0, 50% 58%);
+    transform-origin: top;
+    transition: transform 0.7s ease;
+    z-index: 3;
+}
+
+.envelope-letter {
+    position: absolute;
+    width: 82%;
+    height: 85%;
+    left: 9%;
+    bottom: 5%;
+    background: #fffafd;
+    border-radius: 5px;
+    transition: transform 0.8s ease;
+    z-index: 1;
+}
+
+.feeling-envelope.opened .envelope-flap {
+    transform: rotateX(180deg);
+}
+
+.feeling-envelope.opened .envelope-letter {
+    transform: translateY(-65px);
+}
