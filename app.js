@@ -524,8 +524,8 @@ async function loadTusClient() {
     if (window.tus && window.tus.Upload) return window.tus;
 
     const libraryUrls = [
-        "https://cdn.jsdelivr.net/npm/tus-js-client@4.3.1/lib.es5/browser/index.min.js",
-        "https://unpkg.com/tus-js-client@4.3.1/lib.es5/browser/index.min.js"
+        "https://cdn.jsdelivr.net/npm/tus-js-client@4.3.1/dist/tus.min.js",
+        "https://unpkg.com/tus-js-client@4.3.1/dist/tus.min.js"
     ];
 
     for (const url of libraryUrls) {
