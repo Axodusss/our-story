@@ -761,6 +761,8 @@ async function saveCompliment() {
         return;
     }
 
+    const isEditing = Boolean(editingComplimentId);
+
     try {
         const response = await fetch(
             "https://uhuhdjgddgjfwedyhdbu.supabase.co/functions/v1/memories-api",
@@ -772,7 +774,8 @@ async function saveCompliment() {
                 },
                 body: JSON.stringify({
                     initData: telegramInitData,
-                    action: "compliments-create",
+                    action: isEditing ? "compliments-update" : "compliments-create",
+                    id: editingComplimentId,
                     content: content
                 })
             }
@@ -780,13 +783,15 @@ async function saveCompliment() {
 
         const result = await response.json();
 
-        if (!response.ok || !result.compliment) {
+        if (!response.ok) {
             throw new Error(result.error || "Не удалось сохранить открытку");
         }
 
+        editingComplimentId = null;
         closeComplimentForm();
         await loadCompliments();
-        alert("Открытка сохранена! 💗");
+
+        alert(isEditing ? "Открытка изменена! 💗" : "Открытка сохранена! 💗");
 
     } catch (error) {
         console.error("Ошибка сохранения открытки:", error);
