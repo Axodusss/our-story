@@ -661,7 +661,7 @@ async function loadCompliments() {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
-                    "apikey": SUPABASE_ANON_KEY
+                    "apikey": sb_publishable_wGVjWsQkMkIcv78_dKMqNg_ysP1t35t
                 },
                 body: JSON.stringify({
                     initData: telegramInitData,
