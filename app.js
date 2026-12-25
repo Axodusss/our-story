@@ -1168,7 +1168,7 @@ function renderCalendar() {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
-    const firstRelationshipDay = new Date(2026, 10, 26);
+    const firstRelationshipDay = new Date(2026, 8, 26);
 
     const previousButton = document.querySelector(
         ".calendar-header button:first-child"
