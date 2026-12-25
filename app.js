@@ -747,6 +747,52 @@ async function loadFeelings() {
     }
 }
 
+function renderFeelings() {
+    const list = document.getElementById("feelingsList");
+    list.innerHTML = "";
+
+    if (feelings.length === 0) {
+        list.innerHTML = `
+            <div class="empty-state">
+                <div>💌</div>
+                <h3>Здесь пока пусто</h3>
+                <p>Ваши письма будут храниться здесь</p>
+            </div>
+        `;
+        return;
+    }
+
+    feelings.forEach((feeling) => {
+        const card = document.createElement("div");
+        card.className = "feeling-envelope closed";
+
+        const cover = document.createElement("div");
+        cover.className = "feeling-cover";
+        cover.innerHTML = `
+            <div class="feeling-envelope-icon">💌</div>
+            <h3>Письмо для тебя ♡</h3>
+            <p>Нажми, чтобы открыть</p>
+        `;
+
+        const content = document.createElement("div");
+        content.className = "feeling-content";
+
+        const letter = document.createElement("p");
+        letter.textContent = feeling.content;
+
+        content.appendChild(letter);
+        card.appendChild(cover);
+        card.appendChild(content);
+
+        card.addEventListener("click", () => {
+            card.classList.toggle("opened");
+            card.classList.toggle("closed");
+        });
+
+        list.appendChild(card);
+    });
+}
+
 function renderCompliments() {
     const list = document.getElementById("complimentsList");
     list.innerHTML = "";
