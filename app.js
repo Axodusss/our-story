@@ -527,8 +527,8 @@ async function saveMemory() {
         return;
     }
 
-    if (!text && selectedPhotos.length === 0) {
-        alert("Добавь фотографию или напиши пару слов!");
+    if (!text && selectedPhotos.length === 0 && selectedVideos.length === 0) {
+        alert("Добавь фотографию, видео или напиши пару слов!");
         return;
     }
 
@@ -570,6 +570,11 @@ async function saveMemory() {
 for (const photoData of selectedPhotos) {
     const uploadedPhoto = await uploadPhoto(memory.id, photoData);
     memory.photos.push(uploadedPhoto);
+}
+
+for (const videoFile of selectedVideos) {
+    const uploadedVideo = await uploadVideo(videoFile, memory.id);
+    memory.photos.push(uploadedVideo);
 }
 
 memories.push(memory);
@@ -1488,11 +1493,22 @@ function showSelectedDay(dateKey) {
             card.appendChild(paragraph);
         }
 
-        memory.photos.forEach(photo => {
-            const img = document.createElement("img");
-            img.src = typeof photo === "string" ? photo : photo.url;
-            img.alt = "Фотография воспоминания";
-            card.appendChild(img);
+        memory.photos.forEach(media => {
+            const mediaUrl = typeof media === "string" ? media : media.url;
+            if (media.media_type === "video") {
+                const video = document.createElement("video");
+                video.src = mediaUrl;
+                video.controls = true;
+                video.playsInline = true;
+                video.preload = "metadata";
+                video.className = "memory-video";
+                card.appendChild(video);
+            } else {
+                const img = document.createElement("img");
+                img.src = mediaUrl;
+                img.alt = "Фотография воспоминания";
+                card.appendChild(img);
+            }
         });
 
         container.appendChild(card);
