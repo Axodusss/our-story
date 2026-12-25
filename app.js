@@ -260,8 +260,171 @@ function openMemoryForm() {
 function closeMemoryForm() {
     document.getElementById("memoryForm").style.display = "none";
     document.getElementById("memoryPhotos").value = "";
-    document.getElementById("memoryVideos").value = "";
-    document.getElementById("videoPreview").innerHTML = "";
+    document.getElementById("memoryText").value = "";
+    document.getElementById("photoPreview").innerHTML = "";
+
+    selectedPhotos = [];
+    selectedVideos = [];
+}
+
+// Выбираем фотографии и видео в одном поле
+document.getElementById("memoryPhotos").addEventListener(
+    "change",
+    async function() {
+        const files = Array.from(this.files);
+        const imageFiles = files.filter(file => file.type.startsWith("image/"));
+        const videoFiles = files.filter(file => file.type.startsWith("video/"));
+        const preview = document.getElementById("photoPreview");
+        preview.innerHTML = "";
+        selectedPhotos = [];
+        selectedVideos = [];
+
+        if (imageFiles.length > 6 || videoFiles.length > 3) {
+            alert("Можно выбрать максимум 6 фотографий и 3 видео в одном воспоминании ♡");
+            this.value = "";
+            return;
+        }
+
+        if (imageFiles.length + videoFiles.length !== files.length) {
+            alert("Поддерживаются только фотографии и видео MP4/WebM.");
+            this.value = "";
+            return;
+        }
+
+        if (imageFiles.some(file => file.size > 8 * 1024 * 1024)) {
+            alert("Каждая фотография должна быть меньше 8 МБ.");
+            this.value = "";
+            return;
+        }
+
+        if (videoFiles.some(file => file.size > 200 * 1024 * 1024)) {
+            alert("Исходное видео должно быть меньше 200 МБ.");
+            this.value = "";
+            return;
+        }
+
+        try {
+            selectedPhotos = await Promise.all(imageFiles.map(file => readPhoto(file)));
+            selectedVideos = videoFiles;
+            let imageIndex = 0;
+
+            files.forEach(file => {
+                if (file.type.startsWith("image/")) {
+                    const img = document.createElement("img");
+                    img.src = selectedPhotos[imageIndex++];
+                    img.alt = "Предпросмотр фотографии";
+                    preview.appendChild(img);
+                } else {
+                    const video = document.createElement("video");
+                    video.src = URL.createObjectURL(file);
+                    video.controls = true;
+                    video.playsInline = true;
+                    video.preload = "metadata";
+                    video.className = "memory-video-preview";
+                    preview.appendChild(video);
+
+                    const info = document.createElement("p");
+                    info.textContent = file.name + " — " + (file.size / 1024 / 1024).toFixed(1) + " МБ";
+                    preview.appendChild(info);
+                }
+            });
+        } catch (error) {
+            alert("Не удалось подготовить выбранные файлы.");
+            selectedPhotos = [];
+            selectedVideos = [];
+        }
+    }
+);
+
+// Сохраняем воспоминание в базе
+function addMemoryToDatabase(memory) {
+    return new Promise((resolve, reject) => {
+        const transaction = database.transaction(
+            "memories",
+            "readwrite"
+        );
+
+        transaction.objectStore("memories").add(memory);
+
+        transaction.oncomplete = () => resolve();
+        transaction.onerror = () => reject(transaction.error);
+    });
+}
+
+// Читаем фотографию
+function readPhoto(file) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(reader.error);
+
+        reader.readAsDataURL(file);
+    });
+}
+function photoToBase64(dataUrl) {
+    return dataUrl.split(",")[1];
+}
+async function uploadPhoto(memoryId, photoData) {
+    const contentType = photoData.match(/^data:(.*?);base64,/)?.[1];
+
+    if (!contentType) {
+        throw new Error("Не удалось определить формат фотографии");
+    }
+
+    const response = await fetch(
+        "https://uhuhdjgddgjfwedyhdbu.supabase.co/functions/v1/memories-api",
+        {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "apikey": "sb_publishable_wGVjWsQkMkIcv78_dKMqNg_ysP1t35t"
+            },
+            body: JSON.stringify({
+                initData: telegramInitData,
+                action: "photo-upload",
+                memory_id: memoryId,
+                photo: photoToBase64(photoData),
+                content_type: contentType
+            })
+        }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok || !result.photo) {
+        throw new Error(result.error || "Не удалось загрузить фотографию");
+    }
+
+    return result.photo;
+}
+// Открываем форму
+function openMemoryForm() {
+    const form = document.getElementById("memoryForm");
+
+    form.style.display = "block";
+
+    const today = new Date();
+
+    const localDate = [
+        today.getFullYear(),
+        String(today.getMonth() + 1).padStart(2, "0"),
+        String(today.getDate()).padStart(2, "0")
+    ].join("-");
+
+    const dateInput = document.getElementById("memoryDate");
+
+    dateInput.value = localDate;
+    dateInput.min = "2026-09-26";
+    dateInput.max = localDate;
+
+    form.scrollIntoView({ behavior: "smooth" });
+}
+
+// Закрываем форму
+function closeMemoryForm() {
+    document.getElementById("memoryForm").style.display = "none";
+    document.getElementById("memoryPhotos").value = "";
     document.getElementById("memoryText").value = "";
     document.getElementById("photoPreview").innerHTML = "";
 
@@ -316,11 +479,9 @@ document.getElementById("memoryPhotos").addEventListener(
 );
 
 // Выбираем видео (пока только подготовка файла к сжатию)
-document.getElementById("memoryVideos").addEventListener(
     "change",
     function() {
         const files = Array.from(this.files);
-        const preview = document.getElementById("videoPreview");
         preview.innerHTML = "";
         selectedVideos = [];
 
