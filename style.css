@@ -815,8 +815,8 @@ footer {
 
 .envelope-letter {
     z-index: 1;
-    height: 75%;
-    bottom: -12%;
+    height: 65%;
+    bottom: -18%;
     transform: translateY(0);
 }
 
