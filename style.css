@@ -806,3 +806,29 @@ footer {
     display: block;
     margin: 0 auto;
 }
+
+/* Исправленное извлечение листа из конверта */
+
+.envelope-back {
+    z-index: 0;
+}
+
+.envelope-letter {
+    z-index: 1;
+    height: 75%;
+    bottom: -12%;
+    transform: translateY(0);
+}
+
+.envelope-front {
+    z-index: 2;
+}
+
+.envelope-flap {
+    z-index: 3;
+}
+
+.feeling-envelope.opened .envelope-letter {
+    z-index: 4;
+    transform: translateY(-70px);
+}
