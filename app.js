@@ -964,6 +964,17 @@ function editCompliment(compliment) {
     document.querySelector("#complimentForm .save-memory-button").textContent = "Сохранить изменения ♡";
 }
 
+function editFeeling(feeling) {
+    editingFeelingId = feeling.id;
+
+    document.getElementById("feelingText").value = feeling.content;
+    document.getElementById("feelingForm").style.display = "block";
+
+    document.querySelector("#feelingForm h3").textContent = "Изменить письмо 💌";
+
+    document.querySelector("#feelingForm .save-memory-button").textContent = "Сохранить изменения ♡";
+}
+
 async function deleteCompliment(id) {
     const confirmed = await new Promise((resolve) => {
     tg.showConfirm("Точно удалить эту открытку? 💔", resolve);
