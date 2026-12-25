@@ -647,6 +647,22 @@ function closeCompliments() {
     document.getElementById("complimentsSection").style.display = "none";
 }
 
+function openFeelings() {
+    document.querySelector(".welcome").style.display = "none";
+    document.querySelector(".menu").style.display = "none";
+    document.querySelector("footer").style.display = "none";
+    document.getElementById("feelingsSection").style.display = "block";
+
+    loadFeelings();
+}
+
+function closeFeelings() {
+    document.querySelector(".welcome").style.display = "block";
+    document.querySelector(".menu").style.display = "block";
+    document.querySelector("footer").style.display = "block";
+    document.getElementById("feelingsSection").style.display = "none";
+}
+
 function openComplimentForm() {
     document.getElementById("complimentForm").style.display = "block";
 }
