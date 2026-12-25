@@ -224,6 +224,48 @@
 
 </section>
 
+<section id="feelingsSection" class="feelings-section" style="display: none;">
+
+    <button class="back-button" onclick="closeFeelings()">
+        ← На главную
+    </button>
+
+    <h2>Наши чувства 💌</h2>
+    <p>То, что мы хотим сказать друг другу</p>
+
+    <button class="add-memory-button" onclick="openFeelingForm()">
+        + Написать о чувствах 💗
+    </button>
+
+    <div id="feelingForm" class="memory-form" style="display: none;">
+        <h3>Новое письмо 💌</h3>
+
+        <label for="feelingText">Что у тебя на душе?</label>
+        <textarea
+            id="feelingText"
+            placeholder="Напиши всё, что хочется сказать..."
+            rows="6"
+        ></textarea>
+
+        <button class="save-memory-button" onclick="saveFeeling()">
+            Отправить письмо ♡
+        </button>
+
+        <button class="cancel-memory-button" onclick="closeFeelingForm()">
+            Отмена
+        </button>
+    </div>
+
+    <div id="feelingsList" class="feelings-list">
+        <div class="empty-state">
+            <div>💌</div>
+            <h3>Здесь пока пусто</h3>
+            <p>Ваши письма будут храниться здесь</p>
+        </div>
+    </div>
+
+</section>
+
         </main>
 
         <footer>
