@@ -746,3 +746,63 @@ footer {
 .feeling-envelope.opened .envelope-letter {
     transform: translateY(-65px);
 }
+
+/* Открытое письмо на весь экран */
+
+.feeling-viewer {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 100vh;
+    min-height: 100dvh;
+    overflow-y: auto;
+    padding: calc(env(safe-area-inset-top) + 18px) 18px 30px;
+    background: linear-gradient(145deg, #fff1f7, #f8d9e7);
+    animation: feelingViewerEnter 0.6s cubic-bezier(.2,.8,.2,1);
+}
+
+@keyframes feelingViewerEnter {
+    from {
+        opacity: 0;
+        transform: scale(0.82);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.feeling-paper {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 620px;
+    min-height: 70vh;
+    margin: 20px auto;
+    padding: 35px 25px;
+    border-radius: 20px;
+    background: #fffdfd;
+    box-shadow: 0 12px 40px rgba(170, 90, 125, 0.18);
+    color: #805267;
+}
+
+.feeling-paper-decoration {
+    margin-bottom: 25px;
+    color: #d887a8;
+    font-size: 34px;
+    text-align: center;
+}
+
+#feelingViewerText {
+    color: #805267;
+    font-size: 16px;
+    line-height: 1.8;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.feeling-viewer .back-button {
+    display: block;
+    margin: 0 auto;
+}
