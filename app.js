@@ -517,27 +517,40 @@ async function editMemory(id) {
 
     if (newText === null) return;
 
-    memory.text = newText.trim();
-
     try {
-        const transaction = database.transaction(
-            "memories",
-            "readwrite"
+        const response = await fetch(
+            "https://uhuhdjgddgjfwedyhdbu.supabase.co/functions/v1/memories-api",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "apikey": "sb_publishable_wGVjWsQkMkIcv78_dKMqNg_ysP1t35t"
+                },
+                body: JSON.stringify({
+                    initData: telegramInitData,
+                    action: "update",
+                    id: memory.id,
+                    memory: {
+                        description: newText.trim()
+                    }
+                })
+            }
         );
 
-        transaction.objectStore("memories").put(memory);
+        const result = await response.json();
 
-        await new Promise((resolve, reject) => {
-            transaction.oncomplete = resolve;
-            transaction.onerror = () => reject(transaction.error);
-        });
+        if (!response.ok || !result.memory) {
+            throw new Error(result.error || "Ошибка обновления");
+        }
+
+        memory.text = result.memory.description || "";
 
         renderMemories();
         alert("Воспоминание обновлено! ♡");
 
     } catch (error) {
-        console.error(error);
-        alert("Не удалось изменить воспоминание.");
+        console.error("Ошибка редактирования:", error);
+        alert("Не удалось изменить воспоминание: " + error.message);
     }
 }
 
