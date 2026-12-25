@@ -766,6 +766,15 @@ function renderFeelings() {
         const card = document.createElement("div");
         card.className = "feeling-envelope closed";
 
+        const envelope = document.createElement("div");
+        envelope.className = "envelope-visual";
+        envelope.innerHTML = `
+            <div class="envelope-back"></div>
+            <div class="envelope-letter"></div>
+            <div class="envelope-front"></div>
+            <div class="envelope-flap"></div>
+        `;
+
         const cover = document.createElement("div");
         cover.className = "feeling-cover";
         cover.innerHTML = `
