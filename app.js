@@ -398,8 +398,8 @@ async function uploadPhoto(memoryId, photoData) {
 
     return result.photo;
 }
-const VIDEO_LIMIT_BYTES = 50 * 1024 * 1024;
-const VIDEO_TARGET_BYTES = 47 * 1024 * 1024;
+const VIDEO_LIMIT_BYTES = 50 * 1000 * 1000;
+const VIDEO_TARGET_BYTES = 47 * 1000 * 1000;
 let ffmpegInstance = null;
 let ffmpegLoading = null;
 
@@ -417,7 +417,7 @@ function loadScriptOnce(src) {
         script.async = true;
         script.dataset.librarySrc = src;
         script.onload = () => { script.dataset.loaded = "true"; resolve(); };
-        script.onerror = () => reject(new Error("Не удалось загрузить библиотеку сжатия видео"));
+        script.onerror = () => { script.remove(); reject(new Error("Не удалось загрузить библиотеку сжатия видео")); };
         document.head.appendChild(script);
     });
 }
