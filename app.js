@@ -642,6 +642,15 @@ function closeCompliments() {
     document.getElementById("complimentsSection").style.display = "none";
 }
 
+function openComplimentForm() {
+    document.getElementById("complimentForm").style.display = "block";
+}
+
+function closeComplimentForm() {
+    document.getElementById("complimentForm").style.display = "none";
+    document.getElementById("complimentText").value = "";
+}
+
 function changeMonth(direction) {
     calendarDate.setMonth(calendarDate.getMonth() + direction);
     selectedCalendarDate = null;
