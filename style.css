@@ -476,3 +476,68 @@ footer {
     border-radius: 12px;
     margin-top: 10px;
 }
+
+/* Открытки с комплиментами */
+
+.compliments-section {
+    margin-top: 20px;
+}
+
+.compliments-section h2 {
+    color: #b95e82;
+    font-size: 25px;
+    margin: 25px 0 8px;
+}
+
+.compliments-section > p {
+    color: #aa8494;
+    font-size: 13px;
+    margin-bottom: 22px;
+}
+
+.compliments-list {
+    margin-top: 22px;
+    display: grid;
+    gap: 16px;
+}
+
+.compliment-card {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(145deg, #fffafd, #ffe5ef);
+    border: 1px solid #f6c6d8;
+    border-radius: 22px;
+    padding: 25px 20px;
+    box-shadow: 0 5px 18px #eacbd7;
+    animation: cardAppear 0.5s ease both;
+}
+
+.compliment-card::before {
+    content: "♡";
+    position: absolute;
+    top: 8px;
+    right: 15px;
+    color: #efb2c8;
+    font-size: 35px;
+    opacity: 0.7;
+}
+
+.compliment-card p {
+    position: relative;
+    color: #986078;
+    font-size: 14px;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+@keyframes cardAppear {
+    from {
+        opacity: 0;
+        transform: translateY(15px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
