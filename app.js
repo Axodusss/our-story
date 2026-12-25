@@ -634,6 +634,7 @@ function openCompliments() {
     document.getElementById("daysSection").style.display = "none";
     document.getElementById("calendarSection").style.display = "none";
     document.getElementById("complimentsSection").style.display = "block";
+    loadCompliments();
 }
 
 function closeCompliments() {
