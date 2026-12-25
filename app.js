@@ -814,7 +814,11 @@ function editCompliment(compliment) {
 }
 
 async function deleteCompliment(id) {
-    if (!confirm("Точно удалить эту открытку? 💔")) {
+    const confirmed = await new Promise((resolve) => {
+    tg.showConfirm("Точно удалить эту открытку? 💔", resolve);
+    });
+
+    if (!confirmed) {
         return;
     }
 
