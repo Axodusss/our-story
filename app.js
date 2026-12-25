@@ -794,6 +794,17 @@ async function saveCompliment() {
     }
 }
 
+function editCompliment(compliment) {
+    editingComplimentId = compliment.id;
+
+    document.getElementById("complimentText").value = compliment.content;
+    document.getElementById("complimentForm").style.display = "block";
+
+    document.querySelector("#complimentForm h3").textContent = "Изменить открытку 💗";
+
+    document.querySelector("#complimentForm .save-memory-button").textContent = "Сохранить изменения ♡";
+}
+
 function changeMonth(direction) {
     calendarDate.setMonth(calendarDate.getMonth() + direction);
     selectedCalendarDate = null;
