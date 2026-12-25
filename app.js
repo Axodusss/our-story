@@ -813,6 +813,43 @@ function editCompliment(compliment) {
     document.querySelector("#complimentForm .save-memory-button").textContent = "Сохранить изменения ♡";
 }
 
+async function deleteCompliment(id) {
+    if (!confirm("Точно удалить эту открытку? 💔")) {
+        return;
+    }
+
+    try {
+        const response = await fetch(
+            "https://uhuhdjgddgjfwedyhdbu.supabase.co/functions/v1/memories-api",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "apikey": "sb_publishable_wGVjWsQkMkIcv78_dKMqNg_ysP1t35t"
+                },
+                body: JSON.stringify({
+                    initData: telegramInitData,
+                    action: "compliments-delete",
+                    id: id
+                })
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.error || "Не удалось удалить открытку");
+        }
+
+        await loadCompliments();
+        alert("Открытка удалена 💗");
+
+    } catch (error) {
+        console.error("Ошибка удаления открытки:", error);
+        alert("Не удалось удалить открытку.");
+    }
+}
+
 function changeMonth(direction) {
     calendarDate.setMonth(calendarDate.getMonth() + direction);
     selectedCalendarDate = null;
