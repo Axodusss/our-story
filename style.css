@@ -1021,3 +1021,22 @@ footer {
     font-size: 13px;
     cursor: pointer;
 }
+
+
+/* Предпросмотр видео в форме воспоминания */
+.memory-video-preview {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    max-height: 260px;
+    margin-top: 12px;
+    border-radius: 12px;
+    background: #000;
+}
+
+.video-preview p {
+    margin: 6px 0 14px;
+    color: #a95779;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
