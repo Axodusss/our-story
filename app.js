@@ -652,6 +652,9 @@ function openComplimentForm() {
 function closeComplimentForm() {
     document.getElementById("complimentForm").style.display = "none";
     document.getElementById("complimentText").value = "";
+    editingComplimentId = null;
+    document.querySelector("#complimentForm h3").textContent = "Новая открытка 💗";
+    document.querySelector("#complimentForm .save-memory-button").textContent = "Сохранить открытку ♡";
 }
 
 async function loadCompliments() {
