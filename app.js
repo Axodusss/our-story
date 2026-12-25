@@ -763,7 +763,7 @@ function showSelectedDay(dateKey) {
 
         memory.photos.forEach(photo => {
             const img = document.createElement("img");
-            img.src = photo;
+            img.src = typeof photo === "string" ? photo : photo.url;
             img.alt = "Фотография воспоминания";
             card.appendChild(img);
         });
