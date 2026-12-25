@@ -699,14 +699,33 @@ function renderCompliments() {
         return;
     }
 
-    compliments.forEach(compliment => {
+    compliments.forEach((compliment, index) => {
         const card = document.createElement("div");
-        card.className = "compliment-card";
+        card.className = "compliment-card closed";
+
+        const cover = document.createElement("div");
+        cover.className = "compliment-cover";
+        cover.innerHTML = `
+            <div class="compliment-envelope">💌</div>
+            <h3>Для тебя ♡</h3>
+            <p>Нажми, чтобы открыть</p>
+        `;
+
+        const content = document.createElement("div");
+        content.className = "compliment-content";
 
         const text = document.createElement("p");
         text.textContent = compliment.content;
 
-        card.appendChild(text);
+        content.appendChild(text);
+        card.appendChild(cover);
+        card.appendChild(content);
+
+        card.addEventListener("click", () => {
+            card.classList.toggle("closed");
+            card.classList.toggle("opened");
+        });
+
         list.appendChild(card);
     });
 }
