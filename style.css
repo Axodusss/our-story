@@ -832,3 +832,188 @@ footer {
     z-index: 4;
     transform: translateY(-70px);
 }
+
+
+/* Настоящие бумажные открытки с комплиментами */
+
+.compliments-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 20px;
+    margin-top: 25px;
+}
+
+.compliment-card {
+    position: relative;
+    box-sizing: border-box;
+    min-height: 165px;
+    padding: 18px;
+    overflow: hidden;
+    border: 1px solid #edbfd0;
+    border-radius: 12px;
+    background:
+        radial-gradient(circle at 12px 12px, #f3cbd9 1px, transparent 1.5px),
+        linear-gradient(145deg, #fffdf8, #fff0f5);
+    background-size: 24px 24px, 100% 100%;
+    box-shadow: 0 7px 18px rgba(175, 105, 135, 0.16);
+    cursor: pointer;
+    transition: transform 0.75s ease, box-shadow 0.75s ease;
+    animation: complimentAppear 0.5s ease both;
+}
+
+.compliment-card::before {
+    content: "";
+    position: absolute;
+    inset: 8px;
+    border: 1px solid rgba(220, 155, 180, 0.55);
+    border-radius: 7px;
+    pointer-events: none;
+}
+
+.compliment-card::after {
+    content: "♡";
+    position: absolute;
+    right: 20px;
+    bottom: 12px;
+    color: #d98eac;
+    font-size: 25px;
+}
+
+.compliment-card-inner {
+    position: relative;
+    z-index: 1;
+    min-height: 125px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+.compliment-card-heart {
+    margin-bottom: 8px;
+    color: #d77fa1;
+    font-size: 34px;
+}
+
+.compliment-card-title {
+    color: #a95779;
+    font-family: Georgia, serif;
+    font-size: 23px;
+    font-style: italic;
+}
+
+.compliment-card-subtitle {
+    margin-top: 8px;
+    color: #bd91a3;
+    font-size: 12px;
+}
+
+.compliment-card:active {
+    transform: scale(0.97);
+}
+
+.compliment-card.opening {
+    transform: scale(1.08) rotate(-2deg);
+    box-shadow: 0 18px 35px rgba(175, 105, 135, 0.28);
+}
+
+@keyframes complimentAppear {
+    from {
+        opacity: 0;
+        transform: translateY(15px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Полноэкранный просмотр открытки */
+
+.compliment-viewer {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 100vh;
+    min-height: 100dvh;
+    overflow-y: auto;
+    padding: calc(env(safe-area-inset-top) + 18px) 18px 30px;
+    background: linear-gradient(145deg, #fff1f7, #f8d9e7);
+    animation: complimentViewerEnter 0.6s cubic-bezier(.2,.8,.2,1);
+}
+
+@keyframes complimentViewerEnter {
+    from {
+        opacity: 0;
+        transform: scale(0.82);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.compliment-viewer .back-button {
+    display: block;
+    margin: 0 auto;
+}
+
+.compliment-paper {
+    box-sizing: border-box;
+    position: relative;
+    width: 100%;
+    max-width: 620px;
+    min-height: 70vh;
+    margin: 20px auto;
+    padding: 35px 25px;
+    border: 1px solid #f1dce4;
+    border-radius: 12px;
+    background:
+        repeating-linear-gradient(
+            to bottom,
+            transparent 0,
+            transparent 34px,
+            #f5e8ed 35px
+        ),
+        #fffdfb;
+    box-shadow: 0 12px 40px rgba(170, 90, 125, 0.18);
+    color: #805267;
+}
+
+.compliment-paper-decoration {
+    margin-bottom: 30px;
+    color: #d887a8;
+    font-size: 38px;
+    text-align: center;
+}
+
+#complimentViewerText {
+    color: #805267;
+    font-family: Georgia, serif;
+    font-size: 18px;
+    line-height: 1.9;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.compliment-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 35px;
+}
+
+.compliment-actions button {
+    flex: 1;
+    min-width: 110px;
+    border: none;
+    border-radius: 12px;
+    padding: 12px;
+    background: #f3c1d5;
+    color: #8e4968;
+    font-size: 13px;
+    cursor: pointer;
+}
