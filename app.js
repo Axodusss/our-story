@@ -783,46 +783,60 @@ function renderFeelings() {
             <p>Нажми, чтобы открыть</p>
         `;
 
-        const content = document.createElement("div");
-        content.className = "feeling-content";
-
-        const letter = document.createElement("p");
-        letter.textContent = feeling.content;
-
-        content.appendChild(letter);
-        if (String(feeling.created_by) === String(tg.initDataUnsafe?.user?.id)) {
-            const actions = document.createElement("div");
-            actions.className = "feeling-actions";
-
-            const editButton = document.createElement("button");
-            editButton.textContent = "Изменить ✏️";
-            editButton.addEventListener("click", (event) => {
-                event.stopPropagation();
-                editFeeling(feeling);
-            });
-
-            const deleteButton = document.createElement("button");
-            deleteButton.textContent = "Удалить 🗑️";
-            deleteButton.addEventListener("click", (event) => {
-                event.stopPropagation();
-                deleteFeeling(feeling.id);
-            });
-
-            actions.appendChild(editButton);
-            actions.appendChild(deleteButton);
-            content.appendChild(actions);
-        }
         card.appendChild(envelope);
         card.appendChild(cover);
-        card.appendChild(content);
 
         card.addEventListener("click", () => {
-            card.classList.toggle("opened");
-            card.classList.toggle("closed");
+            if (card.classList.contains("opened")) return;
+
+            card.classList.remove("closed");
+            card.classList.add("opened");
+
+            setTimeout(() => {
+                openFeelingViewer(feeling);
+            }, 850);
         });
 
         list.appendChild(card);
     });
+}
+
+function openFeelingViewer(feeling) {
+    const list = document.getElementById("feelingsList");
+    const viewer = document.getElementById("feelingViewer");
+    const text = document.getElementById("feelingViewerText");
+    const actions = document.getElementById("feelingViewerActions");
+
+    text.textContent = feeling.content;
+    actions.innerHTML = "";
+
+    if (String(feeling.created_by) === String(tg.initDataUnsafe?.user?.id)) {
+        const editButton = document.createElement("button");
+        editButton.textContent = "Изменить ✏️";
+        editButton.addEventListener("click", () => {
+            closeFeelingViewer();
+            editFeeling(feeling);
+        });
+
+        const deleteButton = document.createElement("button");
+        deleteButton.textContent = "Удалить 🗑️";
+        deleteButton.addEventListener("click", () => {
+            deleteFeeling(feeling.id);
+        });
+
+        actions.appendChild(editButton);
+        actions.appendChild(deleteButton);
+    }
+
+    list.style.display = "none";
+    viewer.style.display = "block";
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function closeFeelingViewer() {
+    document.getElementById("feelingViewer").style.display = "none";
+    document.getElementById("feelingsList").style.display = "grid";
 }
 
 function renderCompliments() {
