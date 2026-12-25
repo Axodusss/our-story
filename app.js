@@ -812,6 +812,7 @@ function renderFeelings() {
             actions.appendChild(deleteButton);
             content.appendChild(actions);
         }
+        card.appendChild(envelope);
         card.appendChild(cover);
         card.appendChild(content);
 
