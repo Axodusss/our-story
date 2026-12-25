@@ -541,3 +541,58 @@ footer {
         transform: translateY(0);
     }
 }
+
+.compliment-card {
+    cursor: pointer;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.compliment-card:active {
+    transform: scale(0.98);
+}
+
+.compliment-cover {
+    text-align: center;
+    padding: 12px 5px;
+    transition: all 0.4s ease;
+}
+
+.compliment-envelope {
+    font-size: 55px;
+    margin-bottom: 12px;
+}
+
+.compliment-cover h3 {
+    color: #b95e82;
+    font-size: 19px;
+    margin-bottom: 7px;
+}
+
+.compliment-cover p {
+    color: #bd91a3;
+    font-size: 12px;
+}
+
+.compliment-content {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition: grid-template-rows 0.5s ease, opacity 0.4s ease;
+}
+
+.compliment-content p {
+    overflow: hidden;
+}
+
+.compliment-card.opened .compliment-cover {
+    display: none;
+}
+
+.compliment-card.opened .compliment-content {
+    grid-template-rows: 1fr;
+    opacity: 1;
+}
+
+.compliment-card.opened {
+    background: linear-gradient(145deg, #fffafd, #fbd8e6);
+}
