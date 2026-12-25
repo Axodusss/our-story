@@ -116,6 +116,7 @@ function closeDays() {
 // OUR STORY — СОХРАНЕНИЕ ВОСПОМИНАНИЙ
 
 let memories = [];
+let compliments = [];
 let selectedPhotos = [];
 let database;
 
