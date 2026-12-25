@@ -907,6 +907,52 @@ async function saveCompliment() {
     }
 }
 
+async function saveFeeling() {
+    const content = document.getElementById("feelingText").value.trim();
+
+    if (!content) {
+        alert("Напиши, что у тебя на душе 💌");
+        return;
+    }
+
+    const isEditing = Boolean(editingFeelingId);
+
+    try {
+        const response = await fetch(
+            "https://uhuhdjgddgjfwedyhdbu.supabase.co/functions/v1/memories-api",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "apikey": "sb_publishable_wGVjWsQkMkIcv78_dKMqNg_ysP1t35t"
+                },
+                body: JSON.stringify({
+                    initData: telegramInitData,
+                    action: isEditing ? "feelings-update" : "feelings-create",
+                    id: editingFeelingId,
+                    content: content
+                })
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.error || "Не удалось сохранить письмо");
+        }
+
+        editingFeelingId = null;
+        closeFeelingForm();
+        await loadFeelings();
+
+        alert(isEditing ? "Письмо изменено! 💌" : "Письмо отправлено! 💗");
+
+    } catch (error) {
+        console.error("Ошибка сохранения письма:", error);
+        alert("Не удалось сохранить письмо.");
+    }
+}
+
 function editCompliment(compliment) {
     editingComplimentId = compliment.id;
 
