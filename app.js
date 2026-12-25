@@ -835,8 +835,16 @@ function openFeelingViewer(feeling) {
 }
 
 function closeFeelingViewer() {
-    document.getElementById("feelingViewer").style.display = "none";
-    document.getElementById("feelingsList").style.display = "grid";
+    const viewer = document.getElementById("feelingViewer");
+    const list = document.getElementById("feelingsList");
+
+    viewer.style.display = "none";
+    list.style.display = "grid";
+
+    document.querySelectorAll(".feeling-envelope").forEach(card => {
+        card.classList.remove("opened");
+        card.classList.add("closed");
+    });
 }
 
 function renderCompliments() {
