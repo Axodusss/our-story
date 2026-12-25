@@ -121,6 +121,7 @@ let editingComplimentId = null;
 let feelings = [];
 let editingFeelingId = null;
 let selectedPhotos = [];
+let selectedVideos = [];
 let database;
 
 // Открываем локальную базу данных
@@ -259,10 +260,13 @@ function openMemoryForm() {
 function closeMemoryForm() {
     document.getElementById("memoryForm").style.display = "none";
     document.getElementById("memoryPhotos").value = "";
+    document.getElementById("memoryVideos").value = "";
+    document.getElementById("videoPreview").innerHTML = "";
     document.getElementById("memoryText").value = "";
     document.getElementById("photoPreview").innerHTML = "";
 
     selectedPhotos = [];
+    selectedVideos = [];
 }
 
 // Выбираем фотографии
@@ -308,6 +312,53 @@ document.getElementById("memoryPhotos").addEventListener(
             alert("Не удалось загрузить фотографии.");
             selectedPhotos = [];
         }
+    }
+);
+
+// Выбираем видео (пока только подготовка файла к сжатию)
+document.getElementById("memoryVideos").addEventListener(
+    "change",
+    function() {
+        const files = Array.from(this.files);
+        const preview = document.getElementById("videoPreview");
+        preview.innerHTML = "";
+        selectedVideos = [];
+
+        if (files.length > 3) {
+            alert("Можно выбрать максимум 3 видео ♡");
+            this.value = "";
+            return;
+        }
+
+        const maxSourceSize = 200 * 1024 * 1024;
+
+        if (files.some(file => !file.type.startsWith("video/"))) {
+            alert("Можно добавлять только видео.");
+            this.value = "";
+            return;
+        }
+
+        if (files.some(file => file.size > maxSourceSize)) {
+            alert("Исходное видео должно быть меньше 200 МБ.");
+            this.value = "";
+            return;
+        }
+
+        selectedVideos = files;
+
+        selectedVideos.forEach(file => {
+            const video = document.createElement("video");
+            video.src = URL.createObjectURL(file);
+            video.controls = true;
+            video.playsInline = true;
+            video.preload = "metadata";
+            video.className = "memory-video-preview";
+            preview.appendChild(video);
+
+            const info = document.createElement("p");
+            info.textContent = file.name + " — " + (file.size / 1024 / 1024).toFixed(1) + " МБ";
+            preview.appendChild(info);
+        });
     }
 );
 
