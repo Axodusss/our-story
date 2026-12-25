@@ -520,10 +520,28 @@ async function compressVideoIfNeeded(file) {
     }
 }
 
-async function uploadVideo(file, memoryId) {
-    if (!window.tus || !window.tus.Upload) {
-        throw new Error("Библиотека загрузки видео не загрузилась. Обнови приложение и попробуй снова.");
+async function loadTusClient() {
+    if (window.tus && window.tus.Upload) return window.tus;
+
+    const libraryUrls = [
+        "https://cdn.jsdelivr.net/npm/tus-js-client@4.3.1/lib.es5/browser/index.min.js",
+        "https://unpkg.com/tus-js-client@4.3.1/lib.es5/browser/index.min.js"
+    ];
+
+    for (const url of libraryUrls) {
+        try {
+            await loadScriptOnce(url);
+            if (window.tus && window.tus.Upload) return window.tus;
+        } catch (error) {
+            console.warn("Не удалось загрузить tus-js-client:", url, error);
+        }
     }
+
+    throw new Error("Не удалось загрузить библиотеку загрузки видео. Проверь подключение к интернету и попробуй ещё раз.");
+}
+
+async function uploadVideo(file, memoryId) {
+    const tus = await loadTusClient();
 
     const tokenResponse = await fetch(
         "https://uhuhdjgddgjfwedyhdbu.supabase.co/functions/v1/memories-api",
@@ -549,7 +567,7 @@ async function uploadVideo(file, memoryId) {
     }
 
     await new Promise((resolve, reject) => {
-        const upload = new window.tus.Upload(file, {
+        const upload = new tus.Upload(file, {
             endpoint: "https://uhuhdjgddgjfwedyhdbu.storage.supabase.co/storage/v1/upload/resumable",
             headers: {
                 "x-signature": tokenResult.token
