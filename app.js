@@ -531,6 +531,8 @@ async function editMemory(id) {
                     action: "update",
                     id: memory.id,
                     memory: {
+                        memory_date: memory.date,
+                        day_type: memory.type,
                         description: newText.trim()
                     }
                 })
