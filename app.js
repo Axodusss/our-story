@@ -398,6 +398,82 @@ async function uploadPhoto(memoryId, photoData) {
 
     return result.photo;
 }
+async function uploadVideo(file, memoryId) {
+    if (!window.tus || !window.tus.Upload) {
+        throw new Error("Библиотека загрузки видео не загрузилась. Обнови приложение и попробуй снова.");
+    }
+
+    const tokenResponse = await fetch(
+        "https://uhuhdjgddgjfwedyhdbu.supabase.co/functions/v1/memories-api",
+        {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "apikey": "sb_publishable_wGVjWsQkMkIcv78_dKMqNg_ysP1t35t"
+            },
+            body: JSON.stringify({
+                initData: telegramInitData,
+                action: "video-upload-token",
+                memory_id: memoryId,
+                content_type: file.type
+            })
+        }
+    );
+
+    const tokenResult = await tokenResponse.json();
+
+    if (!tokenResponse.ok || !tokenResult.token || !tokenResult.storage_path) {
+        throw new Error(tokenResult.error || "Не удалось подготовить загрузку видео");
+    }
+
+    await new Promise((resolve, reject) => {
+        const upload = new window.tus.Upload(file, {
+            endpoint: "https://uhuhdjgddgjfwedyhdbu.storage.supabase.co/storage/v1/upload/resumable",
+            headers: {
+                "x-signature": tokenResult.token
+            },
+            metadata: {
+                bucketName: "memory-photos",
+                objectName: tokenResult.storage_path,
+                contentType: file.type,
+                cacheControl: "3600"
+            },
+            chunkSize: 6 * 1024 * 1024,
+            retryDelays: [0, 3000, 5000, 10000, 20000],
+            onError: reject,
+            onSuccess: resolve
+        });
+
+        upload.start();
+    });
+
+    const registerResponse = await fetch(
+        "https://uhuhdjgddgjfwedyhdbu.supabase.co/functions/v1/memories-api",
+        {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "apikey": "sb_publishable_wGVjWsQkMkIcv78_dKMqNg_ysP1t35t"
+            },
+            body: JSON.stringify({
+                initData: telegramInitData,
+                action: "video-register",
+                memory_id: memoryId,
+                storage_path: tokenResult.storage_path,
+                content_type: file.type
+            })
+        }
+    );
+
+    const registerResult = await registerResponse.json();
+
+    if (!registerResponse.ok || !registerResult.video) {
+        throw new Error(registerResult.error || "Видео загрузилось, но не удалось сохранить его в воспоминании");
+    }
+
+    return registerResult.video;
+}
+
 // Открываем форму
 function openMemoryForm() {
     const form = document.getElementById("memoryForm");
