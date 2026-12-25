@@ -398,6 +398,128 @@ async function uploadPhoto(memoryId, photoData) {
 
     return result.photo;
 }
+const VIDEO_LIMIT_BYTES = 50 * 1024 * 1024;
+const VIDEO_TARGET_BYTES = 47 * 1024 * 1024;
+let ffmpegInstance = null;
+let ffmpegLoading = null;
+
+function loadScriptOnce(src) {
+    return new Promise((resolve, reject) => {
+        const existing = document.querySelector('script[data-library-src="' + src + '"]');
+        if (existing) {
+            if (existing.dataset.loaded === "true") return resolve();
+            existing.addEventListener("load", resolve, { once: true });
+            existing.addEventListener("error", reject, { once: true });
+            return;
+        }
+        const script = document.createElement("script");
+        script.src = src;
+        script.async = true;
+        script.dataset.librarySrc = src;
+        script.onload = () => { script.dataset.loaded = "true"; resolve(); };
+        script.onerror = () => reject(new Error("Не удалось загрузить библиотеку сжатия видео"));
+        document.head.appendChild(script);
+    });
+}
+
+async function getVideoCompressor() {
+    if (ffmpegInstance && ffmpegInstance.isLoaded()) return ffmpegInstance;
+    if (ffmpegLoading) return ffmpegLoading;
+
+    ffmpegLoading = (async () => {
+        const libraryUrl = "https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.11.6/dist/ffmpeg.min.js";
+        await loadScriptOnce(libraryUrl);
+        if (!window.FFmpeg || !window.FFmpeg.createFFmpeg || !window.FFmpeg.fetchFile) {
+            throw new Error("Библиотека сжатия видео недоступна в этом браузере");
+        }
+        const ffmpeg = window.FFmpeg.createFFmpeg({
+            log: false,
+            corePath: "https://cdn.jsdelivr.net/npm/@ffmpeg/core-st@0.11.1/dist/ffmpeg-core.js"
+        });
+        await ffmpeg.load();
+        ffmpegInstance = ffmpeg;
+        return ffmpeg;
+    })();
+
+    try { return await ffmpegLoading; }
+    finally { ffmpegLoading = null; }
+}
+
+function getVideoDuration(file) {
+    return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(file);
+        const video = document.createElement("video");
+        video.preload = "metadata";
+        video.onloadedmetadata = () => {
+            const duration = video.duration;
+            URL.revokeObjectURL(url);
+            if (!Number.isFinite(duration) || duration <= 0) reject(new Error("Не удалось определить длительность видео"));
+            else resolve(duration);
+        };
+        video.onerror = () => {
+            URL.revokeObjectURL(url);
+            reject(new Error("Не удалось прочитать исходное видео"));
+        };
+        video.src = url;
+    });
+}
+
+async function compressVideoIfNeeded(file) {
+    if (file.size <= VIDEO_LIMIT_BYTES) return file;
+
+    const duration = await getVideoDuration(file);
+    const ffmpeg = await getVideoCompressor();
+    const stamp = Date.now();
+    const inputName = "memory_input_" + stamp + (file.type === "video/webm" ? ".webm" : ".mp4");
+    const outputName = "memory_output_" + stamp + ".mp4";
+
+    try {
+        ffmpeg.FS("writeFile", inputName, await window.FFmpeg.fetchFile(file));
+        let videoBitrate = Math.max(180000, Math.floor((VIDEO_TARGET_BYTES * 8 / duration - 96000) * 0.92));
+
+        for (let attempt = 0; attempt < 3; attempt++) {
+            try { ffmpeg.FS("unlink", outputName); } catch (_) {}
+            await ffmpeg.run(
+                "-i", inputName,
+                "-map", "0:v:0",
+                "-map", "0:a?",
+                "-c:v", "libx264",
+                "-preset", "ultrafast",
+                "-pix_fmt", "yuv420p",
+                "-b:v", String(videoBitrate),
+                "-maxrate", String(videoBitrate),
+                "-bufsize", String(videoBitrate * 2),
+                "-c:a", "aac",
+                "-b:a", "96k",
+                "-movflags", "+faststart",
+                outputName
+            );
+
+            const outputData = ffmpeg.FS("readFile", outputName);
+            if (outputData.length <= VIDEO_TARGET_BYTES) {
+                const baseName = file.name.replace(/\.[^.]+$/, "") || "video";
+                return new File([outputData.buffer], baseName + ".mp4", {
+                    type: "video/mp4",
+                    lastModified: Date.now()
+                });
+            }
+
+            videoBitrate = Math.floor(videoBitrate * (VIDEO_TARGET_BYTES / outputData.length) * 0.88);
+            if (videoBitrate < 180000) break;
+        }
+
+        throw new Error("Не удалось уменьшить видео до 47 МБ. Попробуй выбрать видео покороче или с меньшим разрешением.");
+    } catch (error) {
+        if (error && /memory|allocation|out of memory|abort/i.test(error.message || "")) {
+            throw new Error("Устройство не справилось со сжатием этого видео. Попробуй видео меньшего размера.");
+        }
+        throw error;
+    } finally {
+        try { ffmpeg.FS("unlink", inputName); } catch (_) {}
+        try { ffmpeg.FS("unlink", outputName); } catch (_) {}
+    }
+}
+
 async function uploadVideo(file, memoryId) {
     if (!window.tus || !window.tus.Upload) {
         throw new Error("Библиотека загрузки видео не загрузилась. Обнови приложение и попробуй снова.");
@@ -573,7 +695,11 @@ for (const photoData of selectedPhotos) {
 }
 
 for (const videoFile of selectedVideos) {
-    const uploadedVideo = await uploadVideo(videoFile, memory.id);
+    const preparedVideo = await compressVideoIfNeeded(videoFile);
+    if (preparedVideo.size > VIDEO_LIMIT_BYTES) {
+        throw new Error("Видео должно быть не больше 50 МБ после сжатия.");
+    }
+    const uploadedVideo = await uploadVideo(preparedVideo, memory.id);
     memory.photos.push(uploadedVideo);
 }
 
