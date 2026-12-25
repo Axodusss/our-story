@@ -652,6 +652,64 @@ function closeComplimentForm() {
     document.getElementById("complimentText").value = "";
 }
 
+async function loadCompliments() {
+    try {
+        const response = await fetch(
+            "https://uhuhdjgddgjfwedyhdbu.supabase.co/functions/v1/memories-api",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "apikey": SUPABASE_ANON_KEY
+                },
+                body: JSON.stringify({
+                    initData: telegramInitData,
+                    action: "compliments-list"
+                })
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.error || "Не удалось загрузить открытки");
+        }
+
+        compliments = result.compliments || [];
+        renderCompliments();
+
+    } catch (error) {
+        console.error("Ошибка загрузки открыток:", error);
+    }
+}
+
+function renderCompliments() {
+    const list = document.getElementById("complimentsList");
+    list.innerHTML = "";
+
+    if (compliments.length === 0) {
+        list.innerHTML = `
+            <div class="empty-state">
+                <div>💗</div>
+                <h3>Здесь пока пусто</h3>
+                <p>Скоро здесь появятся ваши открытки</p>
+            </div>
+        `;
+        return;
+    }
+
+    compliments.forEach(compliment => {
+        const card = document.createElement("div");
+        card.className = "compliment-card";
+
+        const text = document.createElement("p");
+        text.textContent = compliment.content;
+
+        card.appendChild(text);
+        list.appendChild(card);
+    });
+}
+
 function changeMonth(direction) {
     calendarDate.setMonth(calendarDate.getMonth() + direction);
     selectedCalendarDate = null;
