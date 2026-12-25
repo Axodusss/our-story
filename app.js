@@ -1016,6 +1016,47 @@ async function deleteCompliment(id) {
     }
 }
 
+async function deleteFeeling(id) {
+    const confirmed = await new Promise((resolve) => {
+        tg.showConfirm("Точно удалить это письмо? 💔", resolve);
+    });
+
+    if (!confirmed) {
+        return;
+    }
+
+    try {
+        const response = await fetch(
+            "https://uhuhdjgddgjfwedyhdbu.supabase.co/functions/v1/memories-api",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "apikey": "sb_publishable_wGVjWsQkMkIcv78_dKMqNg_ysP1t35t"
+                },
+                body: JSON.stringify({
+                    initData: telegramInitData,
+                    action: "feelings-delete",
+                    id: id
+                })
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.error || "Не удалось удалить письмо");
+        }
+
+        await loadFeelings();
+        alert("Письмо удалено 💗");
+
+    } catch (error) {
+        console.error("Ошибка удаления письма:", error);
+        alert("Не удалось удалить письмо.");
+    }
+}
+
 function changeMonth(direction) {
     calendarDate.setMonth(calendarDate.getMonth() + direction);
     selectedCalendarDate = null;
