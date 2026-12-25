@@ -719,6 +719,28 @@ function renderCompliments() {
         text.textContent = compliment.content;
 
         content.appendChild(text);
+        if (String(compliment.created_by) === String(tg.initDataUnsafe?.user?.id)) {
+    const actions = document.createElement("div");
+    actions.className = "compliment-actions";
+
+    const editButton = document.createElement("button");
+    editButton.textContent = "Изменить ✏️";
+    editButton.addEventListener("click", (event) => {
+        event.stopPropagation();
+        editCompliment(compliment);
+    });
+
+    const deleteButton = document.createElement("button");
+    deleteButton.textContent = "Удалить 🗑️";
+    deleteButton.addEventListener("click", (event) => {
+        event.stopPropagation();
+        deleteCompliment(compliment.id);
+    });
+
+    actions.appendChild(editButton);
+    actions.appendChild(deleteButton);
+    content.appendChild(actions);
+}
         card.appendChild(cover);
         card.appendChild(content);
 
