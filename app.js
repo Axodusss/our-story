@@ -626,6 +626,22 @@ function closeCalendar() {
     document.getElementById("calendarSection").style.display = "none";
 }
 
+function openCompliments() {
+    document.querySelector(".welcome").style.display = "none";
+    document.querySelector(".menu").style.display = "none";
+    document.querySelector("footer").style.display = "none";
+    document.getElementById("daysSection").style.display = "none";
+    document.getElementById("calendarSection").style.display = "none";
+    document.getElementById("complimentsSection").style.display = "block";
+}
+
+function closeCompliments() {
+    document.querySelector(".welcome").style.display = "block";
+    document.querySelector(".menu").style.display = "block";
+    document.querySelector("footer").style.display = "block";
+    document.getElementById("complimentsSection").style.display = "none";
+}
+
 function changeMonth(direction) {
     calendarDate.setMonth(calendarDate.getMonth() + direction);
     selectedCalendarDate = null;
