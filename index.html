@@ -191,6 +191,29 @@
     <h2>Наши комплименты 💌</h2>
     <p>Тёплые слова, которые хочется хранить</p>
 
+<button class="add-memory-button" onclick="openComplimentForm()">
+    + Написать комплимент 💌
+</button>
+
+<div id="complimentForm" class="memory-form" style="display: none;">
+    <h3>Новая открытка 💗</h3>
+
+    <label for="complimentText">Твои тёплые слова</label>
+    <textarea
+        id="complimentText"
+        placeholder="Напиши то, что хочется сказать..."
+        rows="5"
+    ></textarea>
+
+    <button class="save-memory-button" onclick="saveCompliment()">
+        Сохранить открытку ♡
+    </button>
+
+    <button class="cancel-memory-button" onclick="closeComplimentForm()">
+        Отмена
+    </button>
+</div>
+
     <div id="complimentsList" class="compliments-list">
         <div class="empty-state">
             <div>💗</div>
