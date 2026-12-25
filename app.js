@@ -663,6 +663,16 @@ function closeFeelings() {
     document.getElementById("feelingsSection").style.display = "none";
 }
 
+function openFeelingForm() {
+    document.getElementById("feelingForm").style.display = "block";
+}
+
+function closeFeelingForm() {
+    document.getElementById("feelingForm").style.display = "none";
+    document.getElementById("feelingText").value = "";
+    editingFeelingId = null;
+}
+
 function openComplimentForm() {
     document.getElementById("complimentForm").style.display = "block";
 }
