@@ -249,7 +249,7 @@ function openMemoryForm() {
     const dateInput = document.getElementById("memoryDate");
 
     dateInput.value = localDate;
-    dateInput.min = "2026-11-26";
+    dateInput.min = "2026-09-26";
     dateInput.max = localDate;
 
     form.scrollIntoView({ behavior: "smooth" });
