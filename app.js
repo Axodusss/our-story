@@ -273,7 +273,9 @@ document.getElementById("memoryPhotos").addEventListener(
     async function() {
         const files = Array.from(this.files);
         const imageFiles = files.filter(file => file.type.startsWith("image/"));
-        const videoFiles = files.filter(file => file.type.startsWith("video/"));
+        const videoFiles = files.filter(file =>
+            file.type.startsWith("video/") || /\.(mp4|webm|mov|m4v|3gp)$/i.test(file.name)
+        );
         const preview = document.getElementById("photoPreview");
         preview.innerHTML = "";
         selectedPhotos = [];
@@ -465,19 +467,38 @@ function getVideoDuration(file) {
 }
 
 async function compressVideoIfNeeded(file) {
-    if (file.size <= VIDEO_LIMIT_BYTES) return file;
+    const extension = (file.name.match(/\.([^.]+)$/)?.[1] || "").toLowerCase();
+    const isMov = file.type === "video/quicktime" || extension === "mov";
+    const needsCompression = file.size > VIDEO_LIMIT_BYTES;
+
+    // MP4 и WebM до 50 МБ загружаем без изменений.
+    if (!isMov && !needsCompression &&
+        (file.type === "video/mp4" || file.type === "video/webm")) {
+        return file;
+    }
 
     const duration = await getVideoDuration(file);
     const ffmpeg = await getVideoCompressor();
     const stamp = Date.now();
-    const inputName = "memory_input_" + stamp + (file.type === "video/webm" ? ".webm" : ".mp4");
+    const inputExtension = extension && ["mp4", "webm", "mov", "m4v", "3gp"].includes(extension)
+        ? extension
+        : (file.type === "video/webm" ? "webm" : isMov ? "mov" : "mp4");
+    const inputName = "memory_input_" + stamp + "." + inputExtension;
     const outputName = "memory_output_" + stamp + ".mp4";
 
     try {
         ffmpeg.FS("writeFile", inputName, await window.FFmpeg.fetchFile(file));
-        let videoBitrate = Math.max(180000, Math.floor((VIDEO_TARGET_BYTES * 8 / duration - 96000) * 0.92));
 
-        for (let attempt = 0; attempt < 3; attempt++) {
+        // Для MOV всегда создаём совместимый MP4; для больших MP4/WebM одновременно уменьшаем размер.
+        const targetBytes = needsCompression
+            ? VIDEO_TARGET_BYTES
+            : Math.min(VIDEO_TARGET_BYTES, Math.floor(file.size * 0.98));
+        let videoBitrate = Math.max(
+            180000,
+            Math.floor((targetBytes * 8 / duration - 96000) * 0.92)
+        );
+
+        for (let attempt = 0; attempt < 4; attempt++) {
             try { ffmpeg.FS("unlink", outputName); } catch (_) {}
             await ffmpeg.run(
                 "-i", inputName,
@@ -496,22 +517,23 @@ async function compressVideoIfNeeded(file) {
             );
 
             const outputData = ffmpeg.FS("readFile", outputName);
-            if (outputData.length <= VIDEO_TARGET_BYTES) {
+            if (outputData.length <= VIDEO_LIMIT_BYTES &&
+                (needsCompression ? outputData.length <= VIDEO_TARGET_BYTES : true)) {
                 const baseName = file.name.replace(/\.[^.]+$/, "") || "video";
-                return new File([outputData.buffer], baseName + ".mp4", {
+                return new File([outputData], baseName + ".mp4", {
                     type: "video/mp4",
                     lastModified: Date.now()
                 });
             }
 
-            videoBitrate = Math.floor(videoBitrate * (VIDEO_TARGET_BYTES / outputData.length) * 0.88);
+            videoBitrate = Math.floor(videoBitrate * (targetBytes / outputData.length) * 0.85);
             if (videoBitrate < 180000) break;
         }
 
-        throw new Error("Не удалось уменьшить видео до 47 МБ. Попробуй выбрать видео покороче или с меньшим разрешением.");
+        throw new Error("Не удалось подготовить видео размером до 50 МБ. Попробуй выбрать видео покороче или с меньшим разрешением.");
     } catch (error) {
         if (error && /memory|allocation|out of memory|abort/i.test(error.message || "")) {
-            throw new Error("Устройство не справилось со сжатием этого видео. Попробуй видео меньшего размера.");
+            throw new Error("Устройство не справилось с обработкой этого видео. Попробуй видео меньшего размера.");
         }
         throw error;
     } finally {
@@ -541,6 +563,13 @@ async function loadTusClient() {
 }
 
 async function uploadVideo(file, memoryId) {
+    if (!["video/mp4", "video/webm"].includes(file.type)) {
+        throw new Error("Видео не удалось преобразовать в MP4 или WebM.");
+    }
+    if (file.size > VIDEO_LIMIT_BYTES) {
+        throw new Error("Подготовленное видео превышает лимит хранилища 50 МБ.");
+    }
+
     const tus = await loadTusClient();
 
     const tokenResponse = await fetch(
