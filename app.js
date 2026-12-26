@@ -436,7 +436,8 @@ async function getVideoCompressor() {
         }
         const ffmpeg = window.FFmpeg.createFFmpeg({
             log: false,
-            corePath: "https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.11.0/dist/ffmpeg-core.js"
+            mainName: "main",
+            corePath: "https://cdn.jsdelivr.net/npm/@ffmpeg/core-st@0.11.1/dist/ffmpeg-core.js"
         });
         await ffmpeg.load();
         ffmpegInstance = ffmpeg;
