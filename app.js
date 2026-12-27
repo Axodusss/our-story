@@ -751,6 +751,33 @@ for (const videoFile of selectedVideos) {
     memory.photos.push(uploadedVideo);
 }
 
+// Уведомляем второго участника только после успешной загрузки всех медиа
+try {
+    const notificationResponse = await fetch(
+        "https://uhuhdjgddgjfwedyhdbu.supabase.co/functions/v1/memories-api",
+        {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "apikey": "sb_publishable_wGVjWsQkMkIcv78_dKMqNg_ysP1t35t"
+            },
+            body: JSON.stringify({
+                initData: telegramInitData,
+                action: "memory-notify",
+                memory_id: memory.id
+            })
+        }
+    );
+
+    const notificationResult = await notificationResponse.json();
+
+    if (!notificationResponse.ok) {
+        console.error("Ошибка уведомления:", notificationResult);
+    }
+} catch (notificationError) {
+    console.error("Не удалось отправить уведомление:", notificationError);
+}
+
 memories.push(memory);
 renderMemories();
 closeMemoryForm();
