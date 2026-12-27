@@ -1054,3 +1054,30 @@ footer {
     font-size: 13px;
     overflow-wrap: anywhere;
 }
+
+
+/* Автоматическая подпись на открытом листе */
+.paper-signature {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+    margin-top: 32px;
+    padding-top: 12px;
+    text-align: right;
+}
+
+.paper-signature-author {
+    color: #b45f82;
+    font-family: Georgia, serif;
+    font-size: 15px;
+    font-style: italic;
+    font-weight: 600;
+}
+
+.paper-signature-date {
+    color: #a98b98;
+    font-size: 12px;
+    line-height: 1.4;
+}
+
