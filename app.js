@@ -1219,8 +1219,8 @@ function renderFeelings() {
 
 function getSenderName(createdBy) {
     return String(createdBy) === String(tg.initDataUnsafe?.user?.id)
-        ? "Сергей"
-        : "Маша";
+        ? "Сергея"
+        : "Маши";
 }
 
 function formatSentDate(value) {
@@ -1245,6 +1245,8 @@ function openFeelingViewer(feeling) {
 
     text.textContent = feeling.content;
     actions.innerHTML = "";
+
+    viewer.querySelectorAll(".paper-signature").forEach(signature => signature.remove());
 
     const signature = document.createElement("div");
     signature.className = "paper-signature";
@@ -1346,6 +1348,8 @@ function openComplimentViewer(compliment) {
 
     text.textContent = compliment.content;
     actions.innerHTML = "";
+
+    viewer.querySelectorAll(".paper-signature").forEach(signature => signature.remove());
 
     const signature = document.createElement("div");
     signature.className = "paper-signature";
