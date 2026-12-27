@@ -598,7 +598,7 @@ async function uploadVideo(file, memoryId) {
 
     await new Promise((resolve, reject) => {
         const upload = new tus.Upload(file, {
-            endpoint: "https://uhuhdjgddgjfwedyhdbu.storage.supabase.co/storage/v1/upload/resumable",
+            endpoint: "https://uhuhdjgddgjfwedyhdbu.storage.supabase.co/storage/v1/upload/resumable/sign",
             headers: {
                 "x-signature": tokenResult.token
             },
