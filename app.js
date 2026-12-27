@@ -1217,8 +1217,12 @@ function renderFeelings() {
     });
 }
 
-function getSenderName(createdBy) {
-    return String(createdBy) === String(tg.initDataUnsafe?.user?.id)
+function getSenderName(record) {
+    if (record?.sender_name === "Сергей") return "Сергея";
+    if (record?.sender_name === "Маша") return "Маши";
+
+    // Fallback until the API returns the stable sender_name field.
+    return String(record?.created_by) === String(tg.initDataUnsafe?.user?.id)
         ? "Сергея"
         : "Маши";
 }
@@ -1255,7 +1259,7 @@ function openFeelingViewer(feeling) {
         <div class="paper-signature-date"></div>
     `;
     signature.querySelector(".paper-signature-author").textContent =
-        `От ${getSenderName(feeling.created_by)} ♡`;
+        `От ${getSenderName(feeling)} ♡`;
     signature.querySelector(".paper-signature-date").textContent =
         formatSentDate(feeling.created_at || feeling.createdAt || feeling.inserted_at);
     text.insertAdjacentElement("afterend", signature);
@@ -1358,7 +1362,7 @@ function openComplimentViewer(compliment) {
         <div class="paper-signature-date"></div>
     `;
     signature.querySelector(".paper-signature-author").textContent =
-        `От ${getSenderName(compliment.created_by)} ♡`;
+        `От ${getSenderName(compliment)} ♡`;
     signature.querySelector(".paper-signature-date").textContent =
         formatSentDate(compliment.created_at || compliment.createdAt || compliment.inserted_at);
     text.insertAdjacentElement("afterend", signature);
