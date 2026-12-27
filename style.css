@@ -481,6 +481,20 @@ footer {
     margin-top: 10px;
 }
 
+/* Видео внутри карточек воспоминаний */
+.memory-card video,
+.selected-memory video {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    max-height: min(65vh, 520px);
+    object-fit: contain;
+    border-radius: 12px;
+    margin-top: 10px;
+    background: #000;
+}
+
 /* Открытки с комплиментами */
 
 .compliments-section {
