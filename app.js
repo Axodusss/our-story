@@ -1217,6 +1217,26 @@ function renderFeelings() {
     });
 }
 
+function getSenderName(createdBy) {
+    return String(createdBy) === String(tg.initDataUnsafe?.user?.id)
+        ? "Сергей"
+        : "Маша";
+}
+
+function formatSentDate(value) {
+    if (!value) return "Дата отправки не указана";
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return "Дата отправки не указана";
+
+    return new Intl.DateTimeFormat("ru-RU", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit"
+    }).format(date);
+}
+
 function openFeelingViewer(feeling) {
     const list = document.getElementById("feelingsList");
     const viewer = document.getElementById("feelingViewer");
@@ -1225,6 +1245,18 @@ function openFeelingViewer(feeling) {
 
     text.textContent = feeling.content;
     actions.innerHTML = "";
+
+    const signature = document.createElement("div");
+    signature.className = "paper-signature";
+    signature.innerHTML = `
+        <div class="paper-signature-author"></div>
+        <div class="paper-signature-date"></div>
+    `;
+    signature.querySelector(".paper-signature-author").textContent =
+        `От ${getSenderName(feeling.created_by)} ♡`;
+    signature.querySelector(".paper-signature-date").textContent =
+        formatSentDate(feeling.created_at || feeling.createdAt || feeling.inserted_at);
+    text.insertAdjacentElement("afterend", signature);
 
     if (String(feeling.created_by) === String(tg.initDataUnsafe?.user?.id)) {
         const editButton = document.createElement("button");
@@ -1314,6 +1346,18 @@ function openComplimentViewer(compliment) {
 
     text.textContent = compliment.content;
     actions.innerHTML = "";
+
+    const signature = document.createElement("div");
+    signature.className = "paper-signature";
+    signature.innerHTML = `
+        <div class="paper-signature-author"></div>
+        <div class="paper-signature-date"></div>
+    `;
+    signature.querySelector(".paper-signature-author").textContent =
+        `От ${getSenderName(compliment.created_by)} ♡`;
+    signature.querySelector(".paper-signature-date").textContent =
+        formatSentDate(compliment.created_at || compliment.createdAt || compliment.inserted_at);
+    text.insertAdjacentElement("afterend", signature);
 
     if (String(compliment.created_by) === String(tg.initDataUnsafe?.user?.id)) {
         const editButton = document.createElement("button");
